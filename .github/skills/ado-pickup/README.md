@@ -13,24 +13,26 @@ Pakt een of meer Azure DevOps work items op, van analyse tot PR-voorbereiding, m
 1. Work items, parents, comments en gelinkte items/PR's ophalen en de git-historie doorzoeken.
 2. Codebase verkennen.
 3. Grillen: open vragen, edge cases, niet-functionele eisen, afhankelijkheden en ontbrekende of tegenstrijdige acceptatiecriteria.
-4. Plan in kleine slices.
-5. **Checkpoint 1**: stopt en wacht op expliciet akkoord.
+4. Acceptatiescenario's (Reqnroll, Gherkin in het Nederlands) letterlijk uitschrijven, op basis van de acceptatiecriteria of `/ado-refine`; aannames gemarkeerd.
+5. Plan in kleine slices, te beginnen met slice 0.
+6. **Checkpoint 1**: stopt en wacht op expliciet akkoord, ook op de scenario's.
 
 **Fase 2: implementatie (alleen na akkoord)**
 1. Voorcontroles: schone werkmap, identiteit, state en toewijzing van alle items.
 2. Branch `feature/<id>` of `bugfix/<id>` vanaf `origin/master`.
 3. Baseline van build en tests; bestaande failures worden vastgelegd, niet gerepareerd.
 4. Items claimen: Active en toegewezen aan jou.
-5. Implementeren per slice, met een commit per slice.
-6. Verifiëren na elke slice (build, tests, format op eigen bestanden, analyzers).
-7. Handmatige test voorbereiden: testscenario's uit de acceptatiecriteria, waar zinvol een `.http`-bestand met verzonnen testdata, en wat de agent zelf niet kon verifiëren. **Checkpoint 2**: de agent gaat pas verder na jouw expliciete "getest, akkoord".
-8. Self-review tegen `copilot-instructions.md` en de Definition of Done.
-9. PR-beschrijving als tekst. **Checkpoint 3**: de PR wordt alleen aangemaakt als jij erom vraagt (met controle op een bestaande PR). Daarna gaan de items op On Hold met tag `PR`.
+5. Slice 0: de goedgekeurde scenario's schrijven zonder implementatie en laten zien dat ze falen om de goede reden (assertion of ontbrekend endpoint, geen setup- of compilatiefout).
+6. Implementeren per functionele slice, met een commit per slice. Een goedgekeurd scenario wordt nooit stilletjes aangepast: klopt het niet, dan stopt de agent en vraagt.
+7. Verifiëren na elke slice (build, tests, format op eigen bestanden, analyzers).
+8. Handmatige test voorbereiden: testscenario's uit de acceptatiecriteria, waar zinvol een `.http`-bestand met verzonnen testdata, en wat de agent zelf niet kon verifiëren. **Checkpoint 2**: de agent gaat pas verder na jouw expliciete "getest, akkoord".
+9. Self-review tegen `copilot-instructions.md` en de Definition of Done.
+10. PR-beschrijving als tekst. **Checkpoint 3**: de PR wordt alleen aangemaakt als jij erom vraagt (met controle op een bestaande PR). Daarna gaan de items op On Hold met tag `PR`.
 
 ## Vereisten
 
 - De MCP-server `ado` is gestart (`.vscode/mcp.json` of de user-level `microsoft/azure-devops-mcp`), met de domeinen `core`, `work-items` en `repositories`.
-- Een .NET-solution met build, tests en `dotnet format`. Voor andere stacks pas je de commando's in stap 3 en 6 aan.
+- Een .NET-solution met build, tests en `dotnet format`. Voor andere stacks pas je de commando's in stap 3, 5 en 7 aan.
 - Optioneel maar aanbevolen: `.github/copilot-instructions.md` en `docs/definition-of-done.md`, waar de skill naar verwijst.
 
 ## Plaatshouders invullen
