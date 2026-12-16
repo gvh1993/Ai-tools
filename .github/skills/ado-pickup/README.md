@@ -9,6 +9,32 @@ Pakt een of meer Azure DevOps work items op, van analyse tot PR-voorbereiding, m
 
 ## Werkwijze
 
+```mermaid
+flowchart TD
+    start(["/ado-pickup &lt;id&gt;"]) --> f1["Fase 1 (alleen lezen)<br/>items ophalen, codebase verkennen, grillen,<br/>acceptatiescenario's, plan, groottecheck"]
+    f1 --> cp1{"Checkpoint 1<br/>akkoord op plan<br/>en scenario's?"}
+    cp1 -- "nee / vraag" --> f1
+    cp1 -- "akkoord" --> pre["Voorcontroles, branch, baseline"]
+    pre --> claim["Items claimen: Active,<br/>toegewezen aan jou"]
+    claim --> s0["Slice 0: scenario's schrijven,<br/>rood om de goede reden"]
+    s0 --> slice["Functionele slice + verificatie<br/>(commit per slice)"]
+    slice -- "volgende slice" --> slice
+    slice -- "scenario klopt niet" --> ask(["Stop en vraag"])
+    slice -- "laatste slice" --> review["Review in schone context<br/>/ado-review --branch"]
+    review -- "blokkerend / belangrijk" --> fix["Verwerken als nieuwe commit"]
+    fix --> review
+    review -- "geen blokkades" --> manual["Handmatige test voorbereiden<br/>scenario's, .http, testdata"]
+    manual --> cp2{"Checkpoint 2<br/>getest, akkoord?"}
+    cp2 -- "fout gevonden" --> slice
+    cp2 -- "vraag / geen akkoord" --> cp2
+    cp2 -- "getest, akkoord" --> prdesc["PR-beschrijving als tekst"]
+    prdesc --> cp3{"Checkpoint 3<br/>PR aanmaken?"}
+    cp3 -- "ja" --> pr["Push, PR aanmaken,<br/>items op On Hold + tag PR"]
+    cp3 -- "nee" --> done(["Eindrapport"])
+    pr --> done
+```
+
+
 **Fase 1: voorbereiding (alleen lezen)**
 1. Work items, parents, comments en gelinkte items/PR's ophalen en de git-historie doorzoeken.
 2. Codebase verkennen.

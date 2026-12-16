@@ -59,6 +59,16 @@ Mist het script iets of draai je liever niets? Zie [Handmatig installeren](#hand
 
 De ADO-skills sluiten op elkaar aan: `/ado-refine` vóór de sprint, `/ado-pickup` of `/ado-pickup-bugfix` tot en met de PR (met een review via `/ado-review --branch` vóór de PR), `/ado-review` om een PR te laten beoordelen en `/ado-pr-followup` voor de reviewronde(s). `characterize-migrate` en `adr` staan los daarvan.
 
+```mermaid
+flowchart LR
+    refine["/ado-refine<br/>vóór de sprint"] --> pickup["/ado-pickup<br/>of /ado-pickup-bugfix"]
+    pickup -- "vóór de PR, schone context" --> reviewb["/ado-review --branch"]
+    reviewb -- "bevindingen" --> pickup
+    pickup -- "PR aangemaakt" --> reviewpr["/ado-review &lt;PR id&gt;<br/>(optioneel)"]
+    pickup -- "PR aangemaakt" --> followup["/ado-pr-followup<br/>reviewronde(s)"]
+    reviewpr --> followup
+```
+
 ## Structuur
 
 ```
