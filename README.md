@@ -53,7 +53,7 @@ Mist het script iets of draai je liever niets? Zie [Handmatig installeren](#hand
 | [`characterize-migrate`](.github/skills/characterize-migrate/README.md) | `/characterize-migrate`: bestaande code veilig migreren: eerst het gedrag vastleggen met karakteriseringstests, dan in kleine stappen verplaatsen. |
 | [`adr`](.github/skills/adr/README.md) | `/adr`: een architectuurbeslissing vastleggen als ADR, met opties en gevolgen. Het besluit blijft van jou. |
 | [`agents`](agents/README.md) | Claude Code subagents: `ado-reviewer` voert `/ado-review --branch` uit in een schone context met alleen leestools. |
-| [`hooks`](hooks/README.md) | Claude Code hooks: blokkeer werk op `master`, riskante git-commando's en geheimen, formatteer `.cs`-bestanden automatisch, en laat Claude pas stoppen als de build en de snelle tests slagen (`verify-dotnet`). |
+| [`hooks`](hooks/README.md) | Claude Code hooks: blokkeer werk op `master`, riskante git-commando's en geheimen, formatteer `.cs`-bestanden automatisch, laat Claude pas stoppen als de build en de snelle tests slagen (`verify-dotnet`), en bescherm de harness zelf: geen wijzigingen aan hooks, instellingen en bewakende tests, geen verzwakte tests en geen geheimen in de context. |
 | [`evals`](evals/README.md) | Scenario's en een scorecard om na elke wijziging aan een skill te controleren of hij nog doet wat hij moet doen, en laat wat hij moet laten. |
 | [`templates`](templates/README.md) | Sjablonen voor `.github/copilot-instructions.md`, `CLAUDE.md`, `.vscode/mcp.json` en `.claude/settings.json`, plus een prompt om ze te laten invullen. |
 | [`HARNESS.md`](HARNESS.md) | Overzicht van de harness: welke onderdelen de agent vooraf sturen (guides) en welke het resultaat controleren (sensors), en hoe je ze in een repo combineert. |
@@ -86,7 +86,7 @@ flowchart LR
 agents/                  Subagents voor Claude Code (ado-reviewer)
 docs/
   definition-of-done.md
-hooks/                   Scripts voor Claude Code hooks (guard-branch, guard-git, scan-secrets, format-dotnet, verify-dotnet, guard-review-bash)
+hooks/                   Scripts voor Claude Code hooks (guard-branch, guard-git, scan-secrets, format-dotnet, verify-dotnet, protect-harness, guard-test-weakening, guard-secret-reads, guard-review-bash)
 evals/                   Scenario's per skill en een scorecard
 templates/
   copilot-instructions.md

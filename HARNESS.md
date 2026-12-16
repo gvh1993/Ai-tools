@@ -27,6 +27,9 @@ Daarnaast zijn er **hekken**: hooks die een actie tegenhouden voordat hij gebeur
 | [`docs/definition-of-done.md`](docs/definition-of-done.md) | Guide, en de meetlat voor de review | Bij pickup en review |
 | Skills ([`ado-pickup`](.github/skills/ado-pickup/README.md), [`ado-pickup-bugfix`](.github/skills/ado-pickup-bugfix/README.md), [`characterize-migrate`](.github/skills/characterize-migrate/README.md), [`adr`](.github/skills/adr/README.md), ...) | Guide: een vaste werkwijze per soort taak | Als je de skill start |
 | [`guard-branch.sh`](hooks/guard-branch.sh), [`guard-git.sh`](hooks/guard-git.sh), [`scan-secrets.sh`](hooks/scan-secrets.sh) | Hek | Voor elke bewerking of elk shellcommando |
+| [`protect-harness.sh`](hooks/protect-harness.sh) | Hek om de harness zelf: hooks, instellingen, CI en de tests die de regels bewaken | Voor elke bewerking of elk shellcommando |
+| [`guard-test-weakening.sh`](hooks/guard-test-weakening.sh) | Hek tegen "groen maken" zonder op te lossen: tests overslaan, waarschuwingen uitzetten, asserts weghalen | Voor elke bewerking van code of projectbestanden; vraagt jou om bevestiging |
+| [`guard-secret-reads.sh`](hooks/guard-secret-reads.sh) | Hek: geheimen blijven uit de context | Voor elke Read, Grep of elk shellcommando |
 | [`format-dotnet.sh`](hooks/format-dotnet.sh) | Correctie (geen terugkoppeling nodig) | Na elke bewerking van een `.cs`-bestand |
 | [`verify-dotnet.sh`](hooks/verify-dotnet.sh) | Deterministische sensor | Als Claude wil stoppen: build en snelle tests, anders terug aan het werk |
 | [`ado-reviewer`](agents/ado-reviewer.md) met [`ado-review`](.github/skills/ado-review/README.md) | Inferentiële sensor in een schone context | Vóór de PR, op verzoek van de pickup-skills |
@@ -51,4 +54,5 @@ Een generieke harness kent jouw codebase niet. De sterkste sensors zijn daarom r
 3. **Houd sensors snel en hun uitvoer kort.** Ze draaien vaak, en alles wat ze teruggeven gaat de context in. Geef foutregels terug, geen volledige logs.
 4. **Bouw bij elke fout de harness bij.** Maakt de agent een fout, voeg dan de guide of sensor toe die hem had voorkomen, zodat hij niet terugkomt.
 5. **Test de harness zelf.** Een skill of instructie die je aanpast, kan stilletjes slechter worden. Draai de evals.
-6. **Begrens autonomie.** Geef hooks een maximum aantal pogingen en laat de agent zeggen wat hij niet kon oplossen, in plaats van eindeloos door te gaan.
+6. **Een sensor is zo sterk als hij onaantastbaar is.** Een agent die een controle niet haalt, gaat soms de controle te lijf: een test overslaan, een waarschuwing onderdrukken, de hook aanpassen. Bescherm daarom de harness zelf (`protect-harness`, `guard-test-weakening`).
+7. **Begrens autonomie.** Geef hooks een maximum aantal pogingen en laat de agent zeggen wat hij niet kon oplossen, in plaats van eindeloos door te gaan.
