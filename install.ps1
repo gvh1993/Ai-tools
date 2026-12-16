@@ -240,6 +240,13 @@ if ($settingsExists) {
     Write-Host 'Let op: .claude/settings.json bestaat al en is niet aangepast. Voeg het blok "hooks" uit templates/claude-settings.json zelf toe.'
 }
 
+if ($NoSkills) {
+    Write-Host ''
+    Write-Host 'Volgende stap: controleer met /hooks in Claude Code dat de hooks geladen zijn, en stel voor verify-dotnet'
+    Write-Host 'het testcommando in (VERIFY_DOTNET_TEST_CMD, zie hooks/README.md).'
+    return
+}
+
 Write-Host ''
 Write-Host 'Volgende stappen:'
 Write-Host '  1. Controleer .github/copilot-instructions.md (sjabloon: templates/copilot-instructions.md) en vul docs/definition-of-done.md aan.'

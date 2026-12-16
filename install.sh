@@ -258,6 +258,15 @@ if [[ $SETTINGS_EXISTS -eq 1 ]]; then
   echo "Let op: .claude/settings.json bestaat al en is niet aangepast. Voeg het blok \"hooks\" uit templates/claude-settings.json zelf toe."
 fi
 
+if [[ $WITH_SKILLS -eq 0 ]]; then
+  cat <<'EOF'
+
+Volgende stap: controleer met /hooks in Claude Code dat de hooks geladen zijn, en stel voor verify-dotnet
+het testcommando in (VERIFY_DOTNET_TEST_CMD, zie hooks/README.md).
+EOF
+  exit 0
+fi
+
 cat <<'EOF'
 
 Volgende stappen:
