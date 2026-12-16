@@ -9,6 +9,7 @@ Deze hooks werken alleen in **Claude Code**. De scripts zijn bash en hebben `bas
 | `guard-branch.sh` | Voor Edit/Write/MultiEdit/NotebookEdit | Blokkeert wijzigingen op `master`, `main` en `release*`. Detached HEAD (een verse worktree) en mappen zonder git mogen. |
 | `guard-git.sh` | Voor Bash | Blokkeert force-push, push naar `master`/`main`/`release*`, een kale `git push` vanaf een beschermde branch, remote branches verwijderen, `reset --hard`, `clean -f`, `checkout -- .` en `branch -D`. |
 | `scan-secrets.sh` | Voor Edit/Write/MultiEdit | Blokkeert tekst die op een geheim lijkt: wachtwoord in een connectionstring, account key, private key, AWS-key, JWT of een lange letterlijke `client_secret`/`api_key`/`token`. De waarde zelf wordt nooit getoond. |
+| `guard-review-bash.sh` | Voor Bash, alleen in de subagent [`ado-reviewer`](../agents/README.md) | Laat alleen git-leescommando's door (`git fetch origin`, `diff`, `log`, `show`, `rev-parse`, `status`), zonder pipes, omleidingen of opties die schrijven of iets uitvoeren. Staat niet in `settings.json`, maar in de frontmatter van de agent. |
 | `format-dotnet.sh` | Na Edit/Write/MultiEdit | Past whitespace-opmaak toe op het gewijzigde `.cs`-bestand met `dotnet format whitespace --folder`. Snel en blokkeert nooit. |
 
 `lib.sh` bevat de gedeelde hulpfuncties.

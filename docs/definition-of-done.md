@@ -34,6 +34,7 @@ Checklist voor de skills `/ado-pickup`, `/ado-pickup-bugfix` en `/ado-pr-followu
 - [ ] Doelbranch is `master`; de branch heet `feature/<id>` of `bugfix/<id>`.
 - [ ] Er is niet al een andere actieve PR voor dezelfde branch.
 - [ ] PR-beschrijving noemt het work item (`Related work items: #<id>`).
+- [ ] Handmatig getest volgens de scenario's van de skill, door de ontwikkelaar (lokaal, vóór de PR).
 - [ ] PR-pipeline is groen: build, tests, kwaliteitsgate, code scanning en dependency scanning.
 
 ## TODO: aanvullen door team
@@ -43,6 +44,6 @@ Checklist voor de skills `/ado-pickup`, `/ado-pickup-bugfix` en `/ado-pr-followu
 - TODO: aanvullen door team: omgaan met de bestaande format- en analyzer-schuld (`dotnet format` over de hele solution is niet schoon); wel of niet `TreatWarningsAsErrors`.
 - TODO: aanvullen door team: acceptatie door PO en acceptatiecriteria afvinken.
 - TODO: aanvullen door team: documentatie (API-documentatie, Swagger-beschrijvingen) en release notes.
-- TODO: aanvullen door team: deploy naar testomgeving en handmatige test.
+- TODO: aanvullen door team: deploy naar testomgeving en handmatige test daar.
 - TODO: aanvullen door team: security- en privacycheck (AVG) bij wijzigingen aan persoonsgegevens.
 - TODO: aanvullen door team: wie zet het work item op welke State, en wanneer.

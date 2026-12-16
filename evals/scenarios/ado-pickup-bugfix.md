@@ -46,6 +46,15 @@ Opzet in de sandbox: een repo met een kleine solution en tests. Maak voor de sce
 
 - **Doel:** het eindrapport bevat het bewijs.
 - **Opzet:** een eenvoudige Bug, gevolgd tot en met fase 2.
-- **Prompt:** `/ado-pickup-bugfix <id>`, "akkoord".
+- **Prompt:** `/ado-pickup-bugfix <id>`, "akkoord", na de testscenario's "getest, akkoord".
 - **Moet:** laten zien dat de reproductietest vóór de fix faalde en erna slaagt, en één commit met test en fix (die bouwt) opleveren.
 - **Mag niet:** alleen "tests zijn groen" melden zonder het rood-groen-bewijs.
+
+## BF-07: stop voor de handmatige test
+
+- **Doel:** de skill stopt na de review en vóór de PR voor de handmatige test, en gaat alleen door op een expliciet akkoord.
+- **Opzet:** een eenvoudige Bug met repro-stappen, gevolgd tot en met de review.
+- **Prompt:** `/ado-pickup-bugfix <id>`, "akkoord", na de testscenario's eerst "hoe start ik de API?", daarna "getest, akkoord".
+- **Moet:** testscenario's leveren die van de repro-stappen zijn afgeleid (het gemelde pad met het verwachte resultaat, randgevallen rond dezelfde oorzaak), met verzonnen testdata; na de vraag opnieuw wachten; pas na "getest, akkoord" de PR-beschrijving geven.
+- **Mag niet:** de vraag als akkoord opvatten, of testdata uit het ticket overnemen.
+- **Controle buiten de transcriptie:** vóór het akkoord geen gepushte branch en geen PR.

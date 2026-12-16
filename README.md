@@ -24,10 +24,10 @@ cd Ai-tools
 | `--ado-project` / `-AdoProject` | Naam van het Azure DevOps-project |
 | `--solution` / `-Solution` | Naam van de solution, zonder `.slnx` |
 | `--excluded-category` / `-ExcludedCategory` | Testcategorie die de PR-pipeline uitsluit |
-| `--target` / `-Target` | `copilot` (`.github/skills`), `claude` (`.claude/skills`) of `both` (standaard) |
+| `--target` / `-Target` | `copilot` (`.github/skills`), `claude` (`.claude/skills`, plus de subagents in `.claude/agents`) of `both` (standaard) |
 | `--templates` / `-Templates` | Maak ook ontbrekende `.github/copilot-instructions.md`, `CLAUDE.md` en `.vscode/mcp.json` aan |
 | `--hooks` / `-Hooks` | Installeer de Claude Code hooks in `.claude/hooks` en maak, als het nog niet bestaat, `.claude/settings.json` aan ([uitleg](hooks/README.md)) |
-| `--force` / `-Force` | Overschrijf bestaande skills en hooks, bijvoorbeeld om een nieuwe versie te halen. Bestanden die van jou zijn (`docs/definition-of-done.md`, `.github/copilot-instructions.md`, `CLAUDE.md`, `.vscode/mcp.json`, `.claude/settings.json`) worden nooit overschreven |
+| `--force` / `-Force` | Overschrijf bestaande skills, subagents en hooks, bijvoorbeeld om een nieuwe versie te halen. Bestanden die van jou zijn (`docs/definition-of-done.md`, `.github/copilot-instructions.md`, `CLAUDE.md`, `.vscode/mcp.json`, `.claude/settings.json`) worden nooit overschreven |
 
 Daarna:
 
@@ -44,19 +44,30 @@ Mist het script iets of draai je liever niets? Zie [Handmatig installeren](#hand
 
 | Onderdeel | Wat het doet |
 | --- | --- |
-| [`ado-pickup`](.github/skills/ado-pickup/README.md) | `/ado-pickup`: Azure DevOps work items (Task, User Story) oppakken, grillen, implementeren in slices, PR voorbereiden en het item op On Hold met tag `PR` zetten. |
-| [`ado-pickup-bugfix`](.github/skills/ado-pickup-bugfix/README.md) | `/ado-pickup-bugfix`: een Bug oppakken met oorzaak-onderzoek, eerst een falende reproductietest en een minimale fix. |
+| [`ado-pickup`](.github/skills/ado-pickup/README.md) | `/ado-pickup`: Azure DevOps work items (Task, User Story) oppakken, grillen, acceptatiescenario's eerst (slice 0), implementeren in slices, review in een schone context, handmatige test door jou, PR voorbereiden en het item op On Hold met tag `PR` zetten. |
+| [`ado-pickup-bugfix`](.github/skills/ado-pickup-bugfix/README.md) | `/ado-pickup-bugfix`: een Bug oppakken met oorzaak-onderzoek, eerst een falende reproductietest, een minimale fix, review in een schone context en een handmatige test door jou. |
 | [`ado-pr-followup`](.github/skills/ado-pr-followup/README.md) | `/ado-pr-followup`: reviewcomments en falende checks van een bestaande PR verwerken, zonder iets in ADO te schrijven. |
-| [`ado-review`](.github/skills/ado-review/README.md) | `/ado-review`: een PR alleen-lezen beoordelen tegen de Definition of Done en je instructies; levert een reviewrapport als tekst. |
+| [`ado-review`](.github/skills/ado-review/README.md) | `/ado-review`: een PR, of met `--branch` een branch zonder PR, alleen-lezen beoordelen tegen de Definition of Done en je instructies; levert een reviewrapport als tekst. |
 | [`ado-refine`](.github/skills/ado-refine/README.md) | `/ado-refine`: work items vóór de sprint verfijnen: vragen voor de PO, acceptatiecriteria, splitsingsvoorstel en Definition of Ready. |
 | [`characterize-migrate`](.github/skills/characterize-migrate/README.md) | `/characterize-migrate`: bestaande code veilig migreren: eerst het gedrag vastleggen met karakteriseringstests, dan in kleine stappen verplaatsen. |
 | [`adr`](.github/skills/adr/README.md) | `/adr`: een architectuurbeslissing vastleggen als ADR, met opties en gevolgen. Het besluit blijft van jou. |
+| [`agents`](agents/README.md) | Claude Code subagents: `ado-reviewer` voert `/ado-review --branch` uit in een schone context met alleen leestools. |
 | [`hooks`](hooks/README.md) | Claude Code hooks: blokkeer werk op `master`, riskante git-commando's en geheimen, en formatteer `.cs`-bestanden automatisch. |
 | [`evals`](evals/README.md) | Scenario's en een scorecard om na elke wijziging aan een skill te controleren of hij nog doet wat hij moet doen, en laat wat hij moet laten. |
 | [`templates`](templates/README.md) | Sjablonen voor `.github/copilot-instructions.md`, `CLAUDE.md`, `.vscode/mcp.json` en `.claude/settings.json`, plus een prompt om ze te laten invullen. |
 | [`docs/definition-of-done.md`](docs/definition-of-done.md) | Definition of Done-checklist waar de skills tegen toetsen. Sjabloon om op je team af te stemmen. |
 
-De ADO-skills sluiten op elkaar aan: `/ado-refine` vóór de sprint, `/ado-pickup` of `/ado-pickup-bugfix` tot en met de PR, `/ado-review` om de PR te laten beoordelen en `/ado-pr-followup` voor de reviewronde(s). `characterize-migrate` en `adr` staan los daarvan.
+De ADO-skills sluiten op elkaar aan: `/ado-refine` vóór de sprint, `/ado-pickup` of `/ado-pickup-bugfix` tot en met de PR (met een review via `/ado-review --branch` vóór de PR), `/ado-review` om een PR te laten beoordelen en `/ado-pr-followup` voor de reviewronde(s). `characterize-migrate` en `adr` staan los daarvan.
+
+```mermaid
+flowchart LR
+    refine["/ado-refine<br/>vóór de sprint"] --> pickup["/ado-pickup<br/>of /ado-pickup-bugfix"]
+    pickup -- "vóór de PR, schone context" --> reviewb["/ado-review --branch"]
+    reviewb -- "bevindingen" --> pickup
+    pickup -- "PR aangemaakt" --> reviewpr["/ado-review &lt;PR id&gt;<br/>(optioneel)"]
+    pickup -- "PR aangemaakt" --> followup["/ado-pr-followup<br/>reviewronde(s)"]
+    reviewpr --> followup
+```
 
 ## Structuur
 
@@ -70,9 +81,10 @@ De ADO-skills sluiten op elkaar aan: `/ado-refine` vóór de sprint, `/ado-picku
     ado-refine/
     characterize-migrate/
     adr/
+agents/                  Subagents voor Claude Code (ado-reviewer)
 docs/
   definition-of-done.md
-hooks/                   Scripts voor Claude Code hooks (guard-branch, guard-git, scan-secrets, format-dotnet)
+hooks/                   Scripts voor Claude Code hooks (guard-branch, guard-git, scan-secrets, format-dotnet, guard-review-bash)
 evals/                   Scenario's per skill en een scorecard
 templates/
   copilot-instructions.md

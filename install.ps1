@@ -19,6 +19,7 @@ param(
     [string]$Solution = '',
     [string]$ExcludedCategory = '',
 
+    # Bij claude en both komen ook de subagents in .claude/agents (met hun hook-scripts in .claude/hooks)
     [ValidateSet('copilot', 'claude', 'both')]
     [string]$Target = 'both',
 
@@ -28,7 +29,7 @@ param(
     # Installeer de Claude Code hooks in .claude/hooks en maak, als dat nog niet bestaat, .claude/settings.json aan
     [switch]$Hooks,
 
-    # Overschrijf bestaande skills en hooks. Bestanden die van jou zijn (definition-of-done.md, copilot-instructions.md,
+    # Overschrijf bestaande skills, subagents en hooks. Bestanden die van jou zijn (definition-of-done.md, copilot-instructions.md,
     # CLAUDE.md, .vscode/mcp.json en .claude/settings.json) worden nooit overschreven.
     [switch]$Force
 )
@@ -174,6 +175,22 @@ if ($Hooks) {
     }
 }
 
+# Subagents (Claude Code) met de hook-scripts die ze in hun frontmatter gebruiken
+if ($Target -in 'claude', 'both') {
+    $agentsRoot = Join-Path $SourceRoot 'agents'
+    if (Test-Path -LiteralPath $agentsRoot) {
+        foreach ($a in Get-ChildItem -LiteralPath $agentsRoot -File -Filter '*.md' | Where-Object { $_.Name -ne 'README.md' }) {
+            [void](Copy-OneFile $a.FullName (Join-Path $TargetRepo ".claude/agents/$($a.Name)"))
+        }
+    }
+    # Met -Hooks staan deze scripts er al.
+    if (-not $Hooks) {
+        foreach ($h in 'lib.sh', 'guard-review-bash.sh') {
+            [void](Copy-OneFile (Join-Path $SourceRoot "hooks/$h") (Join-Path $TargetRepo ".claude/hooks/$h"))
+        }
+    }
+}
+
 function Get-Relative([string]$Path) {
     return $Path.Substring($TargetRepo.Length).TrimStart('\', '/')
 }
@@ -186,7 +203,7 @@ else {
     Write-Host '  (niets nieuw)'
 }
 if ($Skipped.Count -gt 0) {
-    Write-Host 'Overgeslagen omdat ze al bestaan (skills en hooks overschrijf je met -Force; de rest nooit):'
+    Write-Host 'Overgeslagen omdat ze al bestaan (skills, subagents en hooks overschrijf je met -Force; de rest nooit):'
     foreach ($p in $Skipped) { Write-Host "  = $(Get-Relative $p)" }
 }
 

@@ -15,12 +15,14 @@ Opties:
   --ado-project <naam>            Vult <ado-project> in
   --solution <naam>               Vult <solution> in (zonder .slnx)
   --excluded-category <naam>      Vult <excluded-category> in
-  --target <copilot|claude|both>  Waar de skills komen: .github/skills, .claude/skills of beide (standaard: both)
+  --target <copilot|claude|both>  Waar de skills komen: .github/skills, .claude/skills of beide (standaard: both).
+                                  Bij claude en both komen ook de subagents in .claude/agents (met hun hook-scripts
+                                  in .claude/hooks)
   --templates                     Maak ook ontbrekende bestanden aan: .github/copilot-instructions.md,
                                   CLAUDE.md en .vscode/mcp.json
   --hooks                         Installeer de Claude Code hooks in .claude/hooks en maak, als dat nog niet
                                   bestaat, .claude/settings.json aan
-  --force                         Overschrijf bestaande skills en hooks (bijv. om een nieuwe versie te halen)
+  --force                         Overschrijf bestaande skills, subagents en hooks (bijv. om een nieuwe versie te halen)
   -h, --help                      Toon deze hulp
 
 Bestanden die van jou zijn worden nooit overschreven, ook niet met --force: docs/definition-of-done.md,
@@ -199,6 +201,22 @@ if [[ $WITH_HOOKS -eq 1 ]]; then
   fi
 fi
 
+# Subagents (Claude Code) met de hook-scripts die ze in hun frontmatter gebruiken
+if [[ "$TARGET" == "claude" || "$TARGET" == "both" ]]; then
+  for a in "$SCRIPT_DIR"/agents/*.md; do
+    [[ -f "$a" && "$(basename "$a")" != "README.md" ]] || continue
+    copy_file "$a" "$TARGET_REPO/.claude/agents/$(basename "$a")" || true
+  done
+  # Met --hooks staan deze scripts er al.
+  if [[ $WITH_HOOKS -eq 0 ]]; then
+    for h in lib.sh guard-review-bash.sh; do
+      if copy_file "$SCRIPT_DIR/hooks/$h" "$TARGET_REPO/.claude/hooks/$h"; then
+        chmod +x "$TARGET_REPO/.claude/hooks/$h"
+      fi
+    done
+  fi
+fi
+
 echo "Geïnstalleerd in $TARGET_REPO:"
 if [[ ${#INSTALLED[@]} -gt 0 ]]; then
   for p in "${INSTALLED[@]}"; do echo "  + ${p#"$TARGET_REPO"/}"; done
@@ -206,7 +224,7 @@ else
   echo "  (niets nieuw)"
 fi
 if [[ ${#SKIPPED[@]} -gt 0 ]]; then
-  echo "Overgeslagen omdat ze al bestaan (skills en hooks overschrijf je met --force; de rest nooit):"
+  echo "Overgeslagen omdat ze al bestaan (skills, subagents en hooks overschrijf je met --force; de rest nooit):"
   for p in "${SKIPPED[@]}"; do echo "  = ${p#"$TARGET_REPO"/}"; done
 fi
 
