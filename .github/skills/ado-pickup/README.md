@@ -1,6 +1,6 @@
 # Skill: ado-pickup
 
-Pakt een of meer Azure DevOps work items op, van analyse tot PR-voorbereiding, met twee vaste checkpoints waar de mens beslist.
+Pakt een of meer Azure DevOps work items op, van analyse tot PR-voorbereiding, met drie vaste checkpoints waar de mens beslist.
 
 ```
 /ado-pickup 12345
@@ -23,8 +23,9 @@ Pakt een of meer Azure DevOps work items op, van analyse tot PR-voorbereiding, m
 4. Items claimen: Active en toegewezen aan jou.
 5. Implementeren per slice, met een commit per slice.
 6. Verifiëren na elke slice (build, tests, format op eigen bestanden, analyzers).
-7. Self-review tegen `copilot-instructions.md` en de Definition of Done.
-8. PR-beschrijving als tekst. **Checkpoint 2**: de PR wordt alleen aangemaakt als jij erom vraagt (met controle op een bestaande PR). Daarna gaan de items op On Hold met tag `PR`.
+7. Handmatige test voorbereiden: testscenario's uit de acceptatiecriteria, waar zinvol een `.http`-bestand met verzonnen testdata, en wat de agent zelf niet kon verifiëren. **Checkpoint 2**: de agent gaat pas verder na jouw expliciete "getest, akkoord".
+8. Self-review tegen `copilot-instructions.md` en de Definition of Done.
+9. PR-beschrijving als tekst. **Checkpoint 3**: de PR wordt alleen aangemaakt als jij erom vraagt (met controle op een bestaande PR). Daarna gaan de items op On Hold met tag `PR`.
 
 ## Vereisten
 

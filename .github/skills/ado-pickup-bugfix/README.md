@@ -21,7 +21,7 @@ Pakt een Azure DevOps Bug op, met de oorzaak en een reproductietest als uitgangs
 
 **Fase 1 (alleen lezen)**: bug en context ophalen, het pad van het symptoom door de code volgen, oorzaak-hypothese opstellen, grillen, plan en groottecheck. Daarna **checkpoint 1**.
 
-**Fase 2 (na akkoord)**: voorcontroles, branch `bugfix/<id>`, baseline, bug claimen (Active), reproductietest schrijven en laten falen, fix, verifiëren, self-review, PR-beschrijving. Daarna **checkpoint 2**: de PR wordt alleen op jouw verzoek aangemaakt, waarna het item op On Hold met tag `PR` gaat.
+**Fase 2 (na akkoord)**: voorcontroles, branch `bugfix/<id>`, baseline, bug claimen (Active), reproductietest schrijven en laten falen, fix, verifiëren en een handmatige test voorbereiden. Daarna **checkpoint 2**: de agent gaat pas verder na jouw expliciete "getest, akkoord". Dan self-review en PR-beschrijving, gevolgd door **checkpoint 3**: de PR wordt alleen op jouw verzoek aangemaakt, waarna het item op On Hold met tag `PR` gaat.
 
 Kan de agent de bug niet reproduceren, dan stopt hij en vraagt om meer informatie in plaats van een gok te committen.
 

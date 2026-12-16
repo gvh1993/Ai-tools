@@ -11,7 +11,8 @@ Gebruik (voor mensen)
 - Vereist: de MCP-server `ado` met de domeinen core, work-items en repositories (zie de README van deze skill).
 - Verschil met `/ado-pickup`: de oorzaak wordt eerst onderzocht, de bug wordt eerst gereproduceerd met een falende test, en de fix is bewust minimaal.
 - Checkpoint 1: na fase 1 stopt de agent met oorzaak-hypothese, open vragen en plan. Fase 2 start pas na een expliciet akkoord.
-- Checkpoint 2: aan het eind krijg je diff-review en een PR-beschrijving als tekst. De PR wordt alleen aangemaakt als je daarom vraagt.
+- Checkpoint 2: na de fix krijg je testscenario's (en waar zinvol een `.http`-bestand met testdata) om de fix zelf handmatig te testen. De agent gaat pas verder na een expliciet "getest, akkoord".
+- Checkpoint 3: daarna krijg je diff-review en een PR-beschrijving als tekst. De PR wordt alleen aangemaakt als je daarom vraagt.
 - Niet geautomatiseerd: pushen naar master, PR's mergen, backports naar release-branches, work item sluiten, review door een collega, deployen.
 - Definition of Done: docs/definition-of-done.md.
 -->
@@ -33,7 +34,7 @@ Code en identifiers blijven Engels, overleg en documentatie Nederlands.
 - Bij onduidelijkheid: stoppen en vragen, niet gokken. Zeker als je de bug niet kunt reproduceren.
 - Blijf binnen de scope: de minimale wijziging die de oorzaak oplost. Geen refactors, hernoemingen of opschoning. Vergelijkbare fouten op andere plekken meld je, je repareert ze niet zonder akkoord.
 - Neem geen geheimen, connectionstrings, tokens of persoonsgegevens op in commits, tests, PR-beschrijvingen of work item-updates. Gebruik in testdata verzonnen waarden, ook als het ticket echte data bevat.
-- ADO-tools: alleen lezen, plus `repo_create_branch`, `repo_pull_request_write` met uitsluitend actie `create`, en `wit_work_item_write` uitsluitend voor `System.State` en `System.AssignedTo` bij het claimen (Active, de gebruiker; Fase 2, stap 4) en voor `System.State` (On Hold) en `System.Tags` (tag `PR`) na het aanmaken van de PR (Fase 2, stap 9). Gebruik nooit andere write-tools (`wit_work_item_comment_write`, `wit_work_item_link_write`, `repo_file_write`, `repo_pull_request_thread_write`, ...) en nooit de acties `update`, `update_reviewers` of `vote` van `repo_pull_request_write`. De MCP-server dwingt dit niet af, dit is een afspraak. Wijzig verder geen velden van het work item.
+- ADO-tools: alleen lezen, plus `repo_create_branch`, `repo_pull_request_write` met uitsluitend actie `create`, en `wit_work_item_write` uitsluitend voor `System.State` en `System.AssignedTo` bij het claimen (Active, de gebruiker; Fase 2, stap 4) en voor `System.State` (On Hold) en `System.Tags` (tag `PR`) na het aanmaken van de PR (Fase 2, stap 11). Gebruik nooit andere write-tools (`wit_work_item_comment_write`, `wit_work_item_link_write`, `repo_file_write`, `repo_pull_request_thread_write`, ...) en nooit de acties `update`, `update_reviewers` of `vote` van `repo_pull_request_write`. De MCP-server dwingt dit niet af, dit is een afspraak. Wijzig verder geen velden van het work item.
 
 ## Fase 1: onderzoek en plan (altijd uitvoeren, alleen lezen)
 
@@ -93,8 +94,13 @@ Doe de stappen in deze volgorde. Er wordt pas naar ADO geschreven (stap 4) als d
    - Nieuwe warnings van de aanwezige analyzers in jouw code oplossen.
    - Vergelijk met de baseline: alleen nieuwe failures tellen.
    - Daarna: `dotnet test <solution>.slnx --filter "Category!=<excluded-category>"` (zoals de PR-pipeline).
-   - **Self-review**: loop `git diff origin/master...HEAD` na tegen [copilot-instructions.md](../../copilot-instructions.md) en de [Definition of Done](../../../docs/definition-of-done.md). Controleer extra: lost dit de oorzaak op en niet alleen het symptoom, is er niets buiten de scope gewijzigd, en blijft foutafhandeling en logging in orde (geen gevoelige gegevens in logs).
-9. **PR-beschrijving** als tekst (Nederlands): symptoom en impact, oorzaak, fix, hoe de reproductietest eerst faalde en nu slaagt, risico's en aandachtspunten voor de reviewer, of een backport nodig lijkt, en een slotregel `Related work items: #<id1> #<id2>`. Voeg geen geheimen of persoonsgegevens toe.
+9. **Handmatige test voorbereiden**: lever de gebruiker wat nodig is om de fix zelf te testen.
+   - Testscenario's afgeleid van de repro-stappen en het verwachte gedrag: het gemelde pad (nu met het verwachte resultaat), randgevallen rond dezelfde oorzaak en foutgevallen, elk met stappen en verwacht resultaat.
+   - Waar zinvol een `.http`-bestand of concrete requests (endpoint, headers, body), plus de benodigde testdata. Gebruik verzonnen waarden, nooit echte persoonsgegevens, ook niet als het ticket die bevat. Commit dit bestand niet, tenzij de gebruiker erom vraagt.
+   - Welke punten je zelf niet kon verifiëren (bijvoorbeeld de omgeving of data waarin de bug optrad, UI-gedrag, externe services).
+   - **STOP.** Wacht op een expliciet "getest, akkoord" van de gebruiker voor je verdergaat met de review en de PR. Een antwoord op een vraag of een opmerking over een deel van de scenario's is geen akkoord. Meldt de gebruiker een fout, herstel die dan als nieuwe commit (stap 6 tot en met 8) en lever daarna opnieuw de scenario's die geraakt zijn.
+10. **Self-review**: loop `git diff origin/master...HEAD` na tegen [copilot-instructions.md](../../copilot-instructions.md) en de [Definition of Done](../../../docs/definition-of-done.md). Controleer extra: lost dit de oorzaak op en niet alleen het symptoom, is er niets buiten de scope gewijzigd, en blijft foutafhandeling en logging in orde (geen gevoelige gegevens in logs).
+11. **PR-beschrijving** als tekst (Nederlands): symptoom en impact, oorzaak, fix, hoe de reproductietest eerst faalde en nu slaagt, hoe de fix handmatig is getest, risico's en aandachtspunten voor de reviewer, of een backport nodig lijkt, en een slotregel `Related work items: #<id1> #<id2>`. Voeg geen geheimen of persoonsgegevens toe.
    - Maak de PR alleen aan als de gebruiker erom vraagt.
    - Controleer eerst met `repo_pull_request` of er al een actieve PR voor de branch bestaat. Zo ja: maak geen tweede aan, meld de link en vraag wat te doen.
    - Push dan de branch (nooit `--force`) en gebruik `repo_pull_request_write` met actie `create`, doelbranch `master` en alle ID's in `workItems`. Maak de PR als draft aan (`isDraft`, als de tool dat ondersteunt) wanneer de gebruiker dat vraagt of wanneer de self-review afwijkingen of open punten opleverde.
@@ -103,4 +109,4 @@ Doe de stappen in deze volgorde. Er wordt pas naar ADO geschreven (stap 4) als d
 
 ## Eindrapport
 
-Sluit af met: de branch, de commits, per work item de uiteindelijke state, de oorzaak in één of twee zinnen, het bewijs (reproductietest faalde vóór en slaagt na de fix), wat verder is geverifieerd, tests die al op de baseline faalden, vergelijkbare plekken die je hebt gezien, of een backport nodig lijkt, afwijkingen van de Definition of Done, open punten en de PR-beschrijving.
+Sluit af met: de branch, de commits, per work item de uiteindelijke state, de oorzaak in één of twee zinnen, het bewijs (reproductietest faalde vóór en slaagt na de fix), wat verder is geverifieerd, wat de gebruiker handmatig heeft getest en wat niet geverifieerd kon worden, tests die al op de baseline faalden, vergelijkbare plekken die je hebt gezien, of een backport nodig lijkt, afwijkingen van de Definition of Done, open punten en de PR-beschrijving.
