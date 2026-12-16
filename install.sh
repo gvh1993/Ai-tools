@@ -22,6 +22,8 @@ Opties:
                                   CLAUDE.md en .vscode/mcp.json
   --hooks                         Installeer de Claude Code hooks in .claude/hooks en maak, als dat nog niet
                                   bestaat, .claude/settings.json aan
+  --no-skills                     Sla de skills, de subagents en docs/definition-of-done.md over, bijvoorbeeld
+                                  om alleen de hooks te installeren in een repo met eigen skills
   --force                         Overschrijf bestaande skills, subagents en hooks (bijv. om een nieuwe versie te halen)
   -h, --help                      Toon deze hulp
 
@@ -38,6 +40,7 @@ EXCLUDED_CATEGORY=""
 TARGET="both"
 WITH_TEMPLATES=0
 WITH_HOOKS=0
+WITH_SKILLS=1
 FORCE=0
 
 need_value() {
@@ -55,6 +58,7 @@ while [[ $# -gt 0 ]]; do
     --target) need_value "$@"; TARGET="$2"; shift 2 ;;
     --templates) WITH_TEMPLATES=1; shift ;;
     --hooks) WITH_HOOKS=1; shift ;;
+    --no-skills) WITH_SKILLS=0; shift ;;
     --force) FORCE=1; shift ;;
     -h|--help) usage; exit 0 ;;
     -*) echo "Fout: onbekende optie $1" >&2; usage >&2; exit 2 ;;
@@ -139,40 +143,42 @@ copy_file() {
   INSTALLED+=("$dst")
 }
 
-# Skills
-dests=()
-[[ "$TARGET" == "copilot" || "$TARGET" == "both" ]] && dests+=("$TARGET_REPO/.github/skills")
-[[ "$TARGET" == "claude" || "$TARGET" == "both" ]] && dests+=("$TARGET_REPO/.claude/skills")
+# Skills en Definition of Done
+if [[ $WITH_SKILLS -eq 1 ]]; then
+  dests=()
+  [[ "$TARGET" == "copilot" || "$TARGET" == "both" ]] && dests+=("$TARGET_REPO/.github/skills")
+  [[ "$TARGET" == "claude" || "$TARGET" == "both" ]] && dests+=("$TARGET_REPO/.claude/skills")
 
-found=0
-for skill_dir in "$SCRIPT_DIR"/.github/skills/*/; do
-  [[ -f "${skill_dir}SKILL.md" ]] || continue
-  found=1
-  name="$(basename "$skill_dir")"
-  for dest in "${dests[@]}"; do
-    if copy_dir "${skill_dir%/}" "$dest/$name"; then
-      fill_placeholders "$dest/$name"
-      # In .claude/skills staat de skill een niveau anders dan in .github/skills: pas de link naar de instructies aan.
-      if [[ "$dest" == "$TARGET_REPO/.claude/skills" ]]; then
-        while IFS= read -r -d '' f; do
-          tmp="$(mktemp)"
-          sed -e 's|\.\./\.\./copilot-instructions\.md|../../../.github/copilot-instructions.md|g' "$f" > "$tmp"
-          cat "$tmp" > "$f"
-          rm -f "$tmp"
-        done < <(find "$dest/$name" -type f -name '*.md' -print0)
+  found=0
+  for skill_dir in "$SCRIPT_DIR"/.github/skills/*/; do
+    [[ -f "${skill_dir}SKILL.md" ]] || continue
+    found=1
+    name="$(basename "$skill_dir")"
+    for dest in "${dests[@]}"; do
+      if copy_dir "${skill_dir%/}" "$dest/$name"; then
+        fill_placeholders "$dest/$name"
+        # In .claude/skills staat de skill een niveau anders dan in .github/skills: pas de link naar de instructies aan.
+        if [[ "$dest" == "$TARGET_REPO/.claude/skills" ]]; then
+          while IFS= read -r -d '' f; do
+            tmp="$(mktemp)"
+            sed -e 's|\.\./\.\./copilot-instructions\.md|../../../.github/copilot-instructions.md|g' "$f" > "$tmp"
+            cat "$tmp" > "$f"
+            rm -f "$tmp"
+          done < <(find "$dest/$name" -type f -name '*.md' -print0)
+        fi
       fi
-    fi
+    done
   done
-done
 
-if [[ $found -eq 0 ]]; then
-  echo "Fout: geen skills gevonden in $SCRIPT_DIR/.github/skills" >&2
-  exit 1
-fi
+  if [[ $found -eq 0 ]]; then
+    echo "Fout: geen skills gevonden in $SCRIPT_DIR/.github/skills" >&2
+    exit 1
+  fi
 
-# Definition of Done
-if copy_file "$SCRIPT_DIR/docs/definition-of-done.md" "$TARGET_REPO/docs/definition-of-done.md" keep; then
-  fill_placeholders "$TARGET_REPO/docs/definition-of-done.md"
+  # Definition of Done
+  if copy_file "$SCRIPT_DIR/docs/definition-of-done.md" "$TARGET_REPO/docs/definition-of-done.md" keep; then
+    fill_placeholders "$TARGET_REPO/docs/definition-of-done.md"
+  fi
 fi
 
 # Sjablonen
@@ -202,7 +208,7 @@ if [[ $WITH_HOOKS -eq 1 ]]; then
 fi
 
 # Subagents (Claude Code) met de hook-scripts die ze in hun frontmatter gebruiken
-if [[ "$TARGET" == "claude" || "$TARGET" == "both" ]]; then
+if [[ $WITH_SKILLS -eq 1 && ( "$TARGET" == "claude" || "$TARGET" == "both" ) ]]; then
   for a in "$SCRIPT_DIR"/agents/*.md; do
     [[ -f "$a" && "$(basename "$a")" != "README.md" ]] || continue
     copy_file "$a" "$TARGET_REPO/.claude/agents/$(basename "$a")" || true

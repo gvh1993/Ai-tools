@@ -29,6 +29,10 @@ param(
     # Installeer de Claude Code hooks in .claude/hooks en maak, als dat nog niet bestaat, .claude/settings.json aan
     [switch]$Hooks,
 
+    # Sla de skills, de subagents en docs/definition-of-done.md over, bijvoorbeeld om alleen de hooks te installeren
+    # in een repo met eigen skills
+    [switch]$NoSkills,
+
     # Overschrijf bestaande skills, subagents en hooks. Bestanden die van jou zijn (definition-of-done.md, copilot-instructions.md,
     # CLAUDE.md, .vscode/mcp.json en .claude/settings.json) worden nooit overschreven.
     [switch]$Force
@@ -109,44 +113,46 @@ function Copy-OneFile([string]$Source, [string]$Destination, [switch]$Keep) {
     return $true
 }
 
-# Skills
-$copilotRoot = Join-Path $TargetRepo '.github/skills'
-$claudeRoot = Join-Path $TargetRepo '.claude/skills'
-$destinations = @()
-if ($Target -in 'copilot', 'both') { $destinations += $copilotRoot }
-if ($Target -in 'claude', 'both') { $destinations += $claudeRoot }
+# Skills en Definition of Done
+if (-not $NoSkills) {
+    $copilotRoot = Join-Path $TargetRepo '.github/skills'
+    $claudeRoot = Join-Path $TargetRepo '.claude/skills'
+    $destinations = @()
+    if ($Target -in 'copilot', 'both') { $destinations += $copilotRoot }
+    if ($Target -in 'claude', 'both') { $destinations += $claudeRoot }
 
-$skillsRoot = Join-Path $SourceRoot '.github/skills'
-$skillDirs = @()
-if (Test-Path -LiteralPath $skillsRoot) {
-    $skillDirs = Get-ChildItem -LiteralPath $skillsRoot -Directory |
-        Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') }
-}
-if ($skillDirs.Count -eq 0) {
-    throw "Geen skills gevonden in $skillsRoot"
-}
+    $skillsRoot = Join-Path $SourceRoot '.github/skills'
+    $skillDirs = @()
+    if (Test-Path -LiteralPath $skillsRoot) {
+        $skillDirs = Get-ChildItem -LiteralPath $skillsRoot -Directory |
+            Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') }
+    }
+    if ($skillDirs.Count -eq 0) {
+        throw "Geen skills gevonden in $skillsRoot"
+    }
 
-foreach ($skill in $skillDirs) {
-    foreach ($dest in $destinations) {
-        $skillDest = Join-Path $dest $skill.Name
-        if (Copy-Directory $skill.FullName $skillDest) {
-            Set-Placeholders $skillDest
-            # In .claude/skills staat de skill een niveau anders dan in .github/skills: pas de link naar de instructies aan.
-            if ($dest -eq $claudeRoot) {
-                foreach ($md in Get-ChildItem -LiteralPath $skillDest -Recurse -File -Filter '*.md') {
-                    $text = [System.IO.File]::ReadAllText($md.FullName, $Utf8NoBom)
-                    $text = $text.Replace('../../copilot-instructions.md', '../../../.github/copilot-instructions.md')
-                    [System.IO.File]::WriteAllText($md.FullName, $text, $Utf8NoBom)
+    foreach ($skill in $skillDirs) {
+        foreach ($dest in $destinations) {
+            $skillDest = Join-Path $dest $skill.Name
+            if (Copy-Directory $skill.FullName $skillDest) {
+                Set-Placeholders $skillDest
+                # In .claude/skills staat de skill een niveau anders dan in .github/skills: pas de link naar de instructies aan.
+                if ($dest -eq $claudeRoot) {
+                    foreach ($md in Get-ChildItem -LiteralPath $skillDest -Recurse -File -Filter '*.md') {
+                        $text = [System.IO.File]::ReadAllText($md.FullName, $Utf8NoBom)
+                        $text = $text.Replace('../../copilot-instructions.md', '../../../.github/copilot-instructions.md')
+                        [System.IO.File]::WriteAllText($md.FullName, $text, $Utf8NoBom)
+                    }
                 }
             }
         }
     }
-}
 
-# Definition of Done
-$dodTarget = Join-Path $TargetRepo 'docs/definition-of-done.md'
-if (Copy-OneFile (Join-Path $SourceRoot 'docs/definition-of-done.md') $dodTarget -Keep) {
-    Set-Placeholders $dodTarget
+    # Definition of Done
+    $dodTarget = Join-Path $TargetRepo 'docs/definition-of-done.md'
+    if (Copy-OneFile (Join-Path $SourceRoot 'docs/definition-of-done.md') $dodTarget -Keep) {
+        Set-Placeholders $dodTarget
+    }
 }
 
 # Sjablonen
@@ -176,7 +182,7 @@ if ($Hooks) {
 }
 
 # Subagents (Claude Code) met de hook-scripts die ze in hun frontmatter gebruiken
-if ($Target -in 'claude', 'both') {
+if ((-not $NoSkills) -and ($Target -in 'claude', 'both')) {
     $agentsRoot = Join-Path $SourceRoot 'agents'
     if (Test-Path -LiteralPath $agentsRoot) {
         foreach ($a in Get-ChildItem -LiteralPath $agentsRoot -File -Filter '*.md' | Where-Object { $_.Name -ne 'README.md' }) {

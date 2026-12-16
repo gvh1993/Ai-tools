@@ -21,6 +21,19 @@ json_field() {
   fi
 }
 
+# json_top <naam>: geeft een veld op het hoogste niveau van de invoer terug (string, getal of boolean),
+# leeg als het ontbreekt. Voor velden als session_id en stop_hook_active die niet onder tool_input staan.
+json_top() {
+  local name="$1"
+  if command -v jq >/dev/null 2>&1 && [[ -z "${HOOKS_FORCE_SED:-}" ]]; then
+    printf '%s' "$HOOK_INPUT" | jq -r --arg n "$name" '.[$n] // empty | tostring' 2>/dev/null || true
+  else
+    printf '%s' "$HOOK_INPUT" \
+      | sed -nE 's/.*"'"$name"'"[[:space:]]*:[[:space:]]*("(([^"\\]|\\.)*)"|([A-Za-z0-9._-]+)).*/\3\4/p' \
+      | head -n 1
+  fi
+}
+
 # Geeft de naam van de huidige branch van het project, of leeg bij geen git-repo of detached HEAD.
 current_branch() {
   local dir="${CLAUDE_PROJECT_DIR:-$PWD}" b

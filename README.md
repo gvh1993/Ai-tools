@@ -27,6 +27,7 @@ cd Ai-tools
 | `--target` / `-Target` | `copilot` (`.github/skills`), `claude` (`.claude/skills`, plus de subagents in `.claude/agents`) of `both` (standaard) |
 | `--templates` / `-Templates` | Maak ook ontbrekende `.github/copilot-instructions.md`, `CLAUDE.md` en `.vscode/mcp.json` aan |
 | `--hooks` / `-Hooks` | Installeer de Claude Code hooks in `.claude/hooks` en maak, als het nog niet bestaat, `.claude/settings.json` aan ([uitleg](hooks/README.md)) |
+| `--no-skills` / `-NoSkills` | Sla de skills, subagents en `docs/definition-of-done.md` over. Handig om alleen de hooks te installeren in een repo die eigen skills heeft |
 | `--force` / `-Force` | Overschrijf bestaande skills, subagents en hooks, bijvoorbeeld om een nieuwe versie te halen. Bestanden die van jou zijn (`docs/definition-of-done.md`, `.github/copilot-instructions.md`, `CLAUDE.md`, `.vscode/mcp.json`, `.claude/settings.json`) worden nooit overschreven |
 
 Daarna:
@@ -52,9 +53,10 @@ Mist het script iets of draai je liever niets? Zie [Handmatig installeren](#hand
 | [`characterize-migrate`](.github/skills/characterize-migrate/README.md) | `/characterize-migrate`: bestaande code veilig migreren: eerst het gedrag vastleggen met karakteriseringstests, dan in kleine stappen verplaatsen. |
 | [`adr`](.github/skills/adr/README.md) | `/adr`: een architectuurbeslissing vastleggen als ADR, met opties en gevolgen. Het besluit blijft van jou. |
 | [`agents`](agents/README.md) | Claude Code subagents: `ado-reviewer` voert `/ado-review --branch` uit in een schone context met alleen leestools. |
-| [`hooks`](hooks/README.md) | Claude Code hooks: blokkeer werk op `master`, riskante git-commando's en geheimen, en formatteer `.cs`-bestanden automatisch. |
+| [`hooks`](hooks/README.md) | Claude Code hooks: blokkeer werk op `master`, riskante git-commando's en geheimen, formatteer `.cs`-bestanden automatisch, en laat Claude pas stoppen als de build en de snelle tests slagen (`verify-dotnet`). |
 | [`evals`](evals/README.md) | Scenario's en een scorecard om na elke wijziging aan een skill te controleren of hij nog doet wat hij moet doen, en laat wat hij moet laten. |
 | [`templates`](templates/README.md) | Sjablonen voor `.github/copilot-instructions.md`, `CLAUDE.md`, `.vscode/mcp.json` en `.claude/settings.json`, plus een prompt om ze te laten invullen. |
+| [`HARNESS.md`](HARNESS.md) | Overzicht van de harness: welke onderdelen de agent vooraf sturen (guides) en welke het resultaat controleren (sensors), en hoe je ze in een repo combineert. |
 | [`docs/definition-of-done.md`](docs/definition-of-done.md) | Definition of Done-checklist waar de skills tegen toetsen. Sjabloon om op je team af te stemmen. |
 
 De ADO-skills sluiten op elkaar aan: `/ado-refine` vóór de sprint, `/ado-pickup` of `/ado-pickup-bugfix` tot en met de PR (met een review via `/ado-review --branch` vóór de PR), `/ado-review` om een PR te laten beoordelen en `/ado-pr-followup` voor de reviewronde(s). `characterize-migrate` en `adr` staan los daarvan.
@@ -84,7 +86,7 @@ flowchart LR
 agents/                  Subagents voor Claude Code (ado-reviewer)
 docs/
   definition-of-done.md
-hooks/                   Scripts voor Claude Code hooks (guard-branch, guard-git, scan-secrets, format-dotnet, guard-review-bash)
+hooks/                   Scripts voor Claude Code hooks (guard-branch, guard-git, scan-secrets, format-dotnet, verify-dotnet, guard-review-bash)
 evals/                   Scenario's per skill en een scorecard
 templates/
   copilot-instructions.md
@@ -94,6 +96,7 @@ templates/
   README.md
 install.sh               Installatiescript voor macOS, Linux, WSL, Git Bash
 install.ps1              Installatiescript voor Windows PowerShell
+HARNESS.md               Guides en sensors: hoe de onderdelen samen een harness vormen
 ```
 
 Skills staan per map: `<skills-map>/<naam>/SKILL.md`, met bij voorkeur een eigen `README.md`.
