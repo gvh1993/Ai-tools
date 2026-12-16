@@ -9,6 +9,7 @@
 #     TreatWarningsAsErrors=false, RunAnalyzers=false, dotnet_diagnostic.X.severity = none/silent/suggestion,
 #     #nullable disable, [ExcludeFromCodeCoverage]
 #   - minder asserts in een testbestand (alleen in tests; kan ook een gewone refactor zijn)
+# Gegenereerde code (*.Designer.cs, *.g.cs, *ModelSnapshot.cs, ...) wordt overgeslagen.
 #
 # Standaard vraagt de hook jou om bevestiging (ask): jij beslist, de agent kan er niet omheen. In claude -p
 # (geen mens om te vragen) wordt de wijziging dan geweigerd. Met TEST_WEAKENING_MODE=deny blokkeert hij altijd.
@@ -24,6 +25,8 @@ file="$(json_field file_path)"
 [[ -z "$file" ]] && exit 0
 rel="$(rel_path "$file")"
 case "$rel" in
+  # Gegenereerde code (EF Core-migraties, designers, source generators) zet zelf waarschuwingen uit.
+  *.Designer.cs|*.designer.cs|*.g.cs|*.g.i.cs|*.generated.cs|*ModelSnapshot.cs) exit 0 ;;
   *.cs|*.csproj|*.props|*.targets|*.editorconfig|*.globalconfig) ;;
   *) exit 0 ;;
 esac
