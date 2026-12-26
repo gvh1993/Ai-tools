@@ -15,6 +15,10 @@ param(
     [Parameter(Mandatory = $true, Position = 0)]
     [string]$TargetRepo,
 
+    # Welke skills: voor Azure DevOps, voor GitHub of beide. Skills zonder platform, zoals adr, komen altijd mee
+    [ValidateSet('ado', 'gh', 'all')]
+    [string]$Platform = 'ado',
+
     [string]$AdoProject = '',
     [string]$Solution = '',
     [string]$ExcludedCategory = '',
@@ -58,6 +62,13 @@ $Skipped = New-Object System.Collections.Generic.List[string]
 # Bestanden waarin de plaatshouders ingevuld horen te worden (niet in de README's, daar worden ze uitgelegd).
 $FillNames = @('SKILL.md', 'definition-of-done.md', 'copilot-instructions.md')
 $PlaceholderPattern = '<(ado-project|solution|excluded-category)>'
+
+# Hoort een skill of subagent bij het gekozen platform? Namen zonder ado- of gh- horen overal bij.
+function Test-InPlatform([string]$Name) {
+    if ($Name -like 'ado-*') { return $Platform -ne 'gh' }
+    if ($Name -like 'gh-*') { return $Platform -ne 'ado' }
+    return $true
+}
 
 function Get-FillFiles([string]$Path) {
     if (Test-Path -LiteralPath $Path -PathType Leaf) {
@@ -120,7 +131,8 @@ $skillsRoot = Join-Path $SourceRoot '.github/skills'
 $skillDirs = @()
 if (Test-Path -LiteralPath $skillsRoot) {
     $skillDirs = Get-ChildItem -LiteralPath $skillsRoot -Directory |
-        Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') }
+        Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') } |
+        Where-Object { Test-InPlatform $_.Name }
 }
 if ($skillDirs.Count -eq 0) {
     throw "Geen skills gevonden in $skillsRoot"
@@ -156,7 +168,10 @@ if ($Templates) {
         Set-Placeholders $instrTarget
     }
     [void](Copy-OneFile (Join-Path $SourceRoot 'templates/CLAUDE.md') (Join-Path $TargetRepo 'CLAUDE.md') -Keep)
-    [void](Copy-OneFile (Join-Path $SourceRoot 'templates/vscode-mcp.json') (Join-Path $TargetRepo '.vscode/mcp.json') -Keep)
+    # Dit sjabloon start alleen de MCP-server voor Azure DevOps.
+    if ($Platform -ne 'gh') {
+        [void](Copy-OneFile (Join-Path $SourceRoot 'templates/vscode-mcp.json') (Join-Path $TargetRepo '.vscode/mcp.json') -Keep)
+    }
 }
 
 # Hooks (Claude Code; de scripts zijn bash en hebben bash nodig, bijvoorbeeld Git Bash of WSL)
@@ -179,7 +194,7 @@ if ($Hooks) {
 if ($Target -in 'claude', 'both') {
     $agentsRoot = Join-Path $SourceRoot 'agents'
     if (Test-Path -LiteralPath $agentsRoot) {
-        foreach ($a in Get-ChildItem -LiteralPath $agentsRoot -File -Filter '*.md' | Where-Object { $_.Name -ne 'README.md' }) {
+        foreach ($a in Get-ChildItem -LiteralPath $agentsRoot -File -Filter '*.md' | Where-Object { $_.Name -ne 'README.md' -and (Test-InPlatform $_.Name) }) {
             [void](Copy-OneFile $a.FullName (Join-Path $TargetRepo ".claude/agents/$($a.Name)"))
         }
     }
@@ -237,5 +252,11 @@ if ($settingsExists) {
 Write-Host ''
 Write-Host 'Volgende stappen:'
 Write-Host '  1. Controleer .github/copilot-instructions.md (sjabloon: templates/copilot-instructions.md) en vul docs/definition-of-done.md aan.'
-Write-Host "  2. Start de MCP-server 'ado' (sjabloon: templates/vscode-mcp.json) en controleer de toolnamen."
-Write-Host '  3. Doe een proefrun op een klein item, bijvoorbeeld: /ado-pickup 12345'
+if ($Platform -ne 'gh') {
+    Write-Host "  2. Start de MCP-server 'ado' (sjabloon: templates/vscode-mcp.json) en controleer de toolnamen."
+    Write-Host '  3. Doe een proefrun op een klein item, bijvoorbeeld: /ado-pickup 12345'
+}
+if ($Platform -ne 'ado') {
+    Write-Host "  GitHub: controleer 'gh auth status', zet branchbescherming op de standaardbranch en doe een proefrun met"
+    Write-Host '  toezicht: /gh-refine 12 en daarna /gh-pickup 12. Onbeheerd werken: zie docs/workflow.md in Ai-tools.'
+}
