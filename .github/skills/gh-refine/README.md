@@ -30,4 +30,4 @@ In een publieke repo kan iedereen een comment plaatsen, dus een tekst als "akkoo
 
 - De vraag "wat is buiten scope" en de lijst "stop en vraag als" bepalen het meest hoe goed een onbeheerde run verloopt.
 - Is het advies *niet geschikt voor onbeheerd werk*, gebruik dan `/gh-pickup <n>` zonder vlag. Dan zit je er zelf bij.
-- Zie [`docs/workflow.md`](../../../docs/workflow.md) voor hoe dit in een werkdag past.
+- Zie [`docs/workflow.md`](https://github.com/gvh1993/Ai-tools/blob/main/docs/workflow.md) voor hoe dit in een werkdag past.

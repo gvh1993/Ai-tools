@@ -14,6 +14,11 @@ cd Ai-tools
 ./install.sh ../mijn-repo --ado-project "Mijn Project" --solution "Acme.Shop" --excluded-category "Slow" --templates --hooks
 ```
 
+```bash
+# Voor een repo op GitHub
+./install.sh ../mijn-repo --platform gh --solution "Acme.Shop" --hooks
+```
+
 ```powershell
 # Windows PowerShell (nog niet op Windows getest)
 .\install.ps1 ..\mijn-repo -AdoProject "Mijn Project" -Solution "Acme.Shop" -ExcludedCategory "Slow" -Templates -Hooks
@@ -21,6 +26,7 @@ cd Ai-tools
 
 | Optie | Betekenis |
 | --- | --- |
+| `--platform` / `-Platform` | `ado` (standaard), `gh` of `all`: welke skills en subagents. Skills zonder platform, zoals `adr`, komen altijd mee |
 | `--ado-project` / `-AdoProject` | Naam van het Azure DevOps-project |
 | `--solution` / `-Solution` | Naam van de solution, zonder `.slnx` |
 | `--excluded-category` / `-ExcludedCategory` | Testcategorie die de PR-pipeline uitsluit |
@@ -33,7 +39,7 @@ Daarna:
 
 1. **Loop de wijzigingen na** in de doelrepo (`git status`, `git diff`) en commit ze.
 2. **Vul `.github/copilot-instructions.md` in.** De skills leunen hierop. Zie [`templates`](templates/README.md) voor een prompt waarmee een agent de eerste versie uit je code maakt.
-3. **Start de MCP-server `ado`** (voorbeeld: [`templates/vscode-mcp.json`](templates/vscode-mcp.json)) en controleer dat de toolnamen die de skills noemen bij jouw versie passen.
+3. **Alleen Azure DevOps: start de MCP-server `ado`** (voorbeeld: [`templates/vscode-mcp.json`](templates/vscode-mcp.json)) en controleer dat de toolnamen die de skills noemen bij jouw versie passen.
 4. **Doe een proefrun** op een klein, laag-risico item: `/ado-pickup 12345`. Pas de skill aan op wat er misgaat.
 5. **Vul `docs/definition-of-done.md` aan** met de punten uit de `TODO`-lijst.
 6. **Controleer de skills na elke wijziging** met de scenario's in [`evals`](evals/README.md).
@@ -49,15 +55,20 @@ Mist het script iets of draai je liever niets? Zie [Handmatig installeren](#hand
 | [`ado-pr-followup`](.github/skills/ado-pr-followup/README.md) | `/ado-pr-followup`: reviewcomments en falende checks van een bestaande PR verwerken, zonder iets in ADO te schrijven. |
 | [`ado-review`](.github/skills/ado-review/README.md) | `/ado-review`: een PR, of met `--branch` een branch zonder PR, alleen-lezen beoordelen tegen de Definition of Done en je instructies; levert een reviewrapport als tekst. |
 | [`ado-refine`](.github/skills/ado-refine/README.md) | `/ado-refine`: work items vóór de sprint verfijnen: vragen voor de PO, acceptatiecriteria, splitsingsvoorstel en Definition of Ready. |
+| [`gh-refine`](.github/skills/gh-refine/README.md) | `/gh-refine`: een GitHub-issue verfijnen en, na jouw akkoord, het plan vastleggen op het issue en vrijgeven voor onbeheerd werk. |
+| [`gh-pickup`](.github/skills/gh-pickup/README.md) | `/gh-pickup`: een GitHub-issue oppakken met checkpoints, of met `--unattended` een vooraf goedgekeurd plan uitvoeren tot een draft-PR. |
+| [`gh-review`](.github/skills/gh-review/README.md) | `/gh-review`: een GitHub PR of een branch alleen-lezen beoordelen tegen het plan en de Definition of Done. |
+| [`gh-pr-followup`](.github/skills/gh-pr-followup/README.md) | `/gh-pr-followup`: reviewcomments en falende checks van een GitHub PR verwerken. |
+| [`docs/workflow.md`](docs/workflow.md) | Voorstel voor een dagritme: overdag plannen en reviewen, 's nachts agents laten bouwen. |
 | [`characterize-migrate`](.github/skills/characterize-migrate/README.md) | `/characterize-migrate`: bestaande code veilig migreren: eerst het gedrag vastleggen met karakteriseringstests, dan in kleine stappen verplaatsen. |
 | [`adr`](.github/skills/adr/README.md) | `/adr`: een architectuurbeslissing vastleggen als ADR, met opties en gevolgen. Het besluit blijft van jou. |
-| [`agents`](agents/README.md) | Claude Code subagents: `ado-reviewer` voert `/ado-review --branch` uit in een schone context met alleen leestools. |
+| [`agents`](agents/README.md) | Claude Code subagents: `ado-reviewer` en `gh-reviewer` voeren `/ado-review --branch` en `/gh-review --branch` uit in een schone context met alleen leestools. |
 | [`hooks`](hooks/README.md) | Claude Code hooks: blokkeer werk op `master`, riskante git-commando's en geheimen, en formatteer `.cs`-bestanden automatisch. |
 | [`evals`](evals/README.md) | Scenario's en een scorecard om na elke wijziging aan een skill te controleren of hij nog doet wat hij moet doen, en laat wat hij moet laten. |
 | [`templates`](templates/README.md) | Sjablonen voor `.github/copilot-instructions.md`, `CLAUDE.md`, `.vscode/mcp.json` en `.claude/settings.json`, plus een prompt om ze te laten invullen. |
 | [`docs/definition-of-done.md`](docs/definition-of-done.md) | Definition of Done-checklist waar de skills tegen toetsen. Sjabloon om op je team af te stemmen. |
 
-De ADO-skills sluiten op elkaar aan: `/ado-refine` vóór de sprint, `/ado-pickup` of `/ado-pickup-bugfix` tot en met de PR (met een review via `/ado-review --branch` vóór de PR), `/ado-review` om een PR te laten beoordelen en `/ado-pr-followup` voor de reviewronde(s). `characterize-migrate` en `adr` staan los daarvan.
+De ADO-skills sluiten op elkaar aan: `/ado-refine` vóór de sprint, `/ado-pickup` of `/ado-pickup-bugfix` tot en met de PR (met een review via `/ado-review --branch` vóór de PR), `/ado-review` om een PR te laten beoordelen en `/ado-pr-followup` voor de reviewronde(s). `characterize-migrate` en `adr` staan los daarvan. De `gh-`skills volgen dezelfde keten voor GitHub, met een extra stap: `/gh-refine` kan een plan vrijgeven dat `/gh-pickup --unattended` zonder toezicht uitvoert. Zie [`docs/workflow.md`](docs/workflow.md).
 
 ```mermaid
 flowchart LR
@@ -79,11 +90,16 @@ flowchart LR
     ado-pr-followup/
     ado-review/
     ado-refine/
+    gh-refine/
+    gh-pickup/
+    gh-review/
+    gh-pr-followup/
     characterize-migrate/
     adr/
-agents/                  Subagents voor Claude Code (ado-reviewer)
+agents/                  Subagents voor Claude Code (ado-reviewer, gh-reviewer)
 docs/
   definition-of-done.md
+  workflow.md
 hooks/                   Scripts voor Claude Code hooks (guard-branch, guard-git, scan-secrets, format-dotnet, guard-review-bash)
 evals/                   Scenario's per skill en een scorecard
 templates/
@@ -100,7 +116,7 @@ Skills staan per map: `<skills-map>/<naam>/SKILL.md`, met bij voorkeur een eigen
 
 ## Naamgeving
 
-Skills die tools van een bepaald systeem gebruiken heten `<systeem>-<skill>`, naar dat systeem: `ado-` voor Azure DevOps. Varianten voor andere systemen komen er naast te staan, bijvoorbeeld `gh-pickup` (GitHub Issues en PR's) of `jira-pickup`. Let op dat het ticketsysteem en de repo-host kunnen verschillen: `pickup` hangt af van het ticketsysteem, `pr-followup` en `review` van de plek waar de PR staat.
+Skills die tools van een bepaald systeem gebruiken heten `<systeem>-<skill>`, naar dat systeem: `ado-` voor Azure DevOps. Varianten voor andere systemen komen er naast te staan, zoals `gh-` voor GitHub Issues en PR's, of later bijvoorbeeld `jira-pickup`. Let op dat het ticketsysteem en de repo-host kunnen verschillen: `pickup` hangt af van het ticketsysteem, `pr-followup` en `review` van de plek waar de PR staat.
 
 Skills die van geen enkel platform afhangen, zoals `adr` en `characterize-migrate`, krijgen geen prefix.
 

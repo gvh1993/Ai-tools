@@ -1,6 +1,6 @@
 # Definition of Done
 
-Checklist voor de skills `/ado-pickup`, `/ado-pickup-bugfix` en `/ado-pr-followup` ([.github/skills](../.github/skills)). Alleen punten die uit de repo volgen zijn ingevuld; de rest is `TODO: aanvullen door team`. Pas deze lijst aan op jouw team en repo.
+Checklist voor de `ado-`skills en de `gh-`skills ([.github/skills](../.github/skills)). Alleen punten die uit de repo volgen zijn ingevuld; de rest is `TODO: aanvullen door team`. Pas deze lijst aan op jouw team en repo.
 
 ## Afgeleid uit de repo
 
@@ -31,10 +31,10 @@ Checklist voor de skills `/ado-pickup`, `/ado-pickup-bugfix` en `/ado-pr-followu
 - [ ] Vergelijkbare plekken en een eventuele backport naar een release-branch zijn gemeld.
 
 ### Pull request
-- [ ] Doelbranch is `master`; de branch heet `feature/<id>` of `bugfix/<id>`.
+- [ ] Doelbranch is de standaardbranch (`master`, of `main` op GitHub); de branch heet `feature/<id>` of `bugfix/<id>`.
 - [ ] Er is niet al een andere actieve PR voor dezelfde branch.
-- [ ] PR-beschrijving noemt het work item (`Related work items: #<id>`).
-- [ ] Handmatig getest volgens de scenario's van de skill, door de ontwikkelaar (lokaal, vóór de PR).
+- [ ] PR-beschrijving noemt het work item (`Related work items: #<id>`), of op GitHub het issue (`Closes #<n>`).
+- [ ] Handmatig getest volgens de scenario's van de skill, door de ontwikkelaar (lokaal, vóór de PR; na `/gh-pickup --unattended` op de draft-PR, vóór de merge).
 - [ ] PR-pipeline is groen: build, tests, kwaliteitsgate, code scanning en dependency scanning.
 
 ## TODO: aanvullen door team

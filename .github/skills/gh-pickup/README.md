@@ -53,5 +53,5 @@ Er is geen aparte variant voor bugs. Bij een bug is slice 0 een reproductietest 
 
 ## Tips
 
-- Start met één klein issue per nacht. Zie [`docs/workflow.md`](../../../docs/workflow.md).
+- Start met één klein issue per nacht. Zie [`docs/workflow.md`](https://github.com/gvh1993/Ai-tools/blob/main/docs/workflow.md).
 - Lees 's ochtends eerst *Afwijkingen en aannames* in de PR. Staat daar veel, dan was het plan niet scherp genoeg.
