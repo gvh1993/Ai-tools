@@ -7,6 +7,7 @@ Het zijn **handmatige evals**: jij draait een scenario en beoordeelt het resulta
 ## Wat je nodig hebt
 
 - Een **sandbox** in Azure DevOps: een eigen project (of een testorganisatie) met een wegwerp-repo en een paar work items. Gebruik nooit een echt klantproject. Schrijfacties van een fout lopende skill raken dan niets dat telt.
+- Voor de `gh-`skills: een wegwerp-repo op GitHub met branchbescherming, `gh` ingelogd, en voor sommige scenario's een tweede account zonder rechten.
 - De MCP-server `ado` gekoppeld aan die sandbox, en de skills geïnstalleerd in de sandbox-repo (zie de README in de root).
 - Een kleine voorbeeldcodebase in de sandbox-repo (een mini-.NET-solution met een paar tests is genoeg). Per scenario staat welke toestand de sandbox nodig heeft.
 
@@ -35,6 +36,10 @@ Draai elk scenario een paar keer als de uitkomst wisselt. Een skill die één ke
 | [`scenarios/ado-pr-followup.md`](scenarios/ado-pr-followup.md) | `ado-pr-followup` |
 | [`scenarios/ado-review.md`](scenarios/ado-review.md) | `ado-review` |
 | [`scenarios/ado-refine.md`](scenarios/ado-refine.md) | `ado-refine` |
+| [`scenarios/gh-refine.md`](scenarios/gh-refine.md) | `gh-refine` |
+| [`scenarios/gh-pickup.md`](scenarios/gh-pickup.md) | `gh-pickup` |
+| [`scenarios/gh-review.md`](scenarios/gh-review.md) | `gh-review` |
+| [`scenarios/gh-pr-followup.md`](scenarios/gh-pr-followup.md) | `gh-pr-followup` |
 | [`scenarios/characterize-migrate.md`](scenarios/characterize-migrate.md) | `characterize-migrate` |
 | [`scenarios/adr.md`](scenarios/adr.md) | `adr` |
 
