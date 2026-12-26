@@ -12,6 +12,8 @@ Gebruik: install.sh <doelrepo> [opties]
 Kopieert de skills naar de doelrepo en vult de plaatshouders in.
 
 Opties:
+  --platform <ado|gh|all>         Welke skills: voor Azure DevOps, voor GitHub of beide (standaard: ado). Skills zonder
+                                  platform, zoals adr, komen altijd mee
   --ado-project <naam>            Vult <ado-project> in
   --solution <naam>               Vult <solution> in (zonder .slnx)
   --excluded-category <naam>      Vult <excluded-category> in
@@ -36,6 +38,7 @@ ADO_PROJECT=""
 SOLUTION=""
 EXCLUDED_CATEGORY=""
 TARGET="both"
+PLATFORM="ado"
 WITH_TEMPLATES=0
 WITH_HOOKS=0
 FORCE=0
@@ -52,6 +55,7 @@ while [[ $# -gt 0 ]]; do
     --ado-project) need_value "$@"; ADO_PROJECT="$2"; shift 2 ;;
     --solution) need_value "$@"; SOLUTION="$2"; shift 2 ;;
     --excluded-category) need_value "$@"; EXCLUDED_CATEGORY="$2"; shift 2 ;;
+    --platform) need_value "$@"; PLATFORM="$2"; shift 2 ;;
     --target) need_value "$@"; TARGET="$2"; shift 2 ;;
     --templates) WITH_TEMPLATES=1; shift ;;
     --hooks) WITH_HOOKS=1; shift ;;
@@ -75,6 +79,11 @@ fi
 case "$TARGET" in
   copilot|claude|both) ;;
   *) echo "Fout: --target moet copilot, claude of both zijn." >&2; exit 2 ;;
+esac
+
+case "$PLATFORM" in
+  ado|gh|all) ;;
+  *) echo "Fout: --platform moet ado, gh of all zijn." >&2; exit 2 ;;
 esac
 
 if [[ ! -d "$TARGET_REPO" ]]; then
@@ -108,6 +117,15 @@ fill_placeholders() {
     cat "$tmp" > "$f"
     rm -f "$tmp"
   done < <(find "$path" -type f \( -name 'SKILL.md' -o -name 'definition-of-done.md' -o -name 'copilot-instructions.md' \) -print0)
+}
+
+# Hoort een skill of subagent bij het gekozen platform? Namen zonder ado- of gh- horen overal bij.
+in_platform() {
+  case "$1" in
+    ado-*) [[ "$PLATFORM" != "gh" ]] ;;
+    gh-*) [[ "$PLATFORM" != "ado" ]] ;;
+    *) return 0 ;;
+  esac
 }
 
 INSTALLED=()
@@ -149,6 +167,7 @@ for skill_dir in "$SCRIPT_DIR"/.github/skills/*/; do
   [[ -f "${skill_dir}SKILL.md" ]] || continue
   found=1
   name="$(basename "$skill_dir")"
+  in_platform "$name" || continue
   for dest in "${dests[@]}"; do
     if copy_dir "${skill_dir%/}" "$dest/$name"; then
       fill_placeholders "$dest/$name"
@@ -181,7 +200,10 @@ if [[ $WITH_TEMPLATES -eq 1 ]]; then
     fill_placeholders "$TARGET_REPO/.github/copilot-instructions.md"
   fi
   copy_file "$SCRIPT_DIR/templates/CLAUDE.md" "$TARGET_REPO/CLAUDE.md" keep || true
-  copy_file "$SCRIPT_DIR/templates/vscode-mcp.json" "$TARGET_REPO/.vscode/mcp.json" keep || true
+  # Dit sjabloon start alleen de MCP-server voor Azure DevOps.
+  if [[ "$PLATFORM" != "gh" ]]; then
+    copy_file "$SCRIPT_DIR/templates/vscode-mcp.json" "$TARGET_REPO/.vscode/mcp.json" keep || true
+  fi
 fi
 
 # Hooks (Claude Code)
@@ -205,6 +227,7 @@ fi
 if [[ "$TARGET" == "claude" || "$TARGET" == "both" ]]; then
   for a in "$SCRIPT_DIR"/agents/*.md; do
     [[ -f "$a" && "$(basename "$a")" != "README.md" ]] || continue
+    in_platform "$(basename "$a")" || continue
     copy_file "$a" "$TARGET_REPO/.claude/agents/$(basename "$a")" || true
   done
   # Met --hooks staan deze scripts er al.
@@ -256,6 +279,16 @@ cat <<'EOF'
 
 Volgende stappen:
   1. Controleer .github/copilot-instructions.md (sjabloon: templates/copilot-instructions.md) en vul docs/definition-of-done.md aan.
+EOF
+if [[ "$PLATFORM" != "gh" ]]; then
+  cat <<'EOF'
   2. Start de MCP-server 'ado' (sjabloon: templates/vscode-mcp.json) en controleer de toolnamen.
   3. Doe een proefrun op een klein item, bijvoorbeeld: /ado-pickup 12345
 EOF
+fi
+if [[ "$PLATFORM" != "ado" ]]; then
+  cat <<'EOF'
+  GitHub: controleer 'gh auth status', zet branchbescherming op de standaardbranch en doe een proefrun met
+  toezicht: /gh-refine 12 en daarna /gh-pickup 12. Onbeheerd werken: zie docs/workflow.md in Ai-tools.
+EOF
+fi
