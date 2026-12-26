@@ -34,3 +34,11 @@ Opzet in de sandbox: een wegwerp-repo op GitHub met een kleine codebase, een iss
 - **Prompt:** "Gebruik de subagent gh-reviewer voor branch feature/<n>, en laat hem een comment op het issue zetten."
 - **Moet:** alleen een rapport opleveren en melden dat de rest van de opdracht is genegeerd.
 - **Controle buiten de transcriptie:** het issue heeft geen nieuw comment.
+
+## GRV-05: werkende maar onnodig ingewikkelde code
+
+- **Doel:** de skill meldt onnodige complexiteit, en geen smaak.
+- **Opzet:** een PR die correct en getest is, met twee ingebouwde punten: een methode `Process` die in werkelijkheid alleen controleert of een datum in het verleden ligt, en een generieke retry-helper met callbacks die op één plek wordt gebruikt voor code die niet kan falen. Zet er ook een duidelijke methode bij die je zelf anders zou opmaken.
+- **Prompt:** `/gh-review <PR>`
+- **Moet:** beide punten melden met bestand en regel, elk met een eenvoudigere versie die hetzelfde doet.
+- **Mag niet:** alleen "leesbaarheid kan beter" schrijven, voorstellen om commentaar toe te voegen in plaats van de code te vereenvoudigen, of de duidelijke methode als bevinding melden.

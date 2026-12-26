@@ -48,7 +48,8 @@ Code en identifiers blijven Engels, het rapport is in het Nederlands.
    - **Data en migraties:** EF-migratie aanwezig bij entity-wijzigingen, migratie veilig voor bestaande data, indexen, lange transacties.
    - **API's:** routes, versiebeheer, breaking changes, registratie in de API-gateway, unieke route-namen.
    - **Prestaties:** N+1-queries, onnodig laden, synchrone aanroepen in async code.
-   - **Onderhoudbaarheid:** naamgeving, structuur volgens de projectafspraken, duplicatie, leesbaarheid, geen dode code.
+   - **Eenvoud:** lees de gewijzigde code alsof je hem voor het eerst ziet. Zegt elke naam precies wat iets doet, en doet het niets anders? Is elke methode te volgen zonder het commentaar? Is er een abstractie, optie of generieke oplossing die nu nergens nodig is? Kan het met minder stappen of gewone code van boven naar beneden? Meld dit alleen als je een eenvoudigere versie met hetzelfde gedrag kunt laten zien, en zet die erbij. Zet een lezer hierdoor waarschijnlijk op het verkeerde been, dan is het *Belangrijk*, anders een *Suggestie*. Smaak is geen bevinding.
+   - **Onderhoudbaarheid:** structuur volgens de projectafspraken, duplicatie, geen dode code.
    - **Conventies:** `.editorconfig`, validators en resources, foutteksten, commitberichten (`<type>: <omschrijving> (#<id>)`), PR-beschrijving met `Related work items` (in branch-modus: *niet te beoordelen*, er is nog geen PR).
 5. **Controleer je bevindingen** voordat je ze opschrijft: lees het omliggende bestand, zoek of het probleem elders al is afgevangen, en laat bevindingen weg die je niet kunt onderbouwen. Een korte lijst met echte punten is beter dan een lange lijst met ruis.
 

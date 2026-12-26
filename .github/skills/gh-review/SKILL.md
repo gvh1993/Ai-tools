@@ -43,7 +43,8 @@ Het rapport volgt de taal van het gesprek; code en identifiers blijven Engels.
    - **Tests:** is nieuw gedrag getest met zinvolle asserties? Zijn goedgekeurde scenario's ongewijzigd overgenomen? Zijn bestaande tests verzwakt, overgeslagen of verwijderd? Bij een bug: faalt de test zonder de fix, en lost de fix de oorzaak op?
    - **Beveiliging en privacy:** autorisatie, invoervalidatie, injectie, geheimen, persoonsgegevens in logs. Let extra op wijzigingen in `.github/workflows`, `.claude/`, instructiebestanden en dependencies: die raken meer dan deze PR.
    - **Data en API's:** migraties en bestaande data, breaking changes, routes.
-   - **Prestaties en onderhoudbaarheid:** N+1-queries, duplicatie, naamgeving, structuur volgens de afspraken, dode code.
+   - **Eenvoud:** lees de gewijzigde code alsof je hem voor het eerst ziet. Zegt elke naam precies wat iets doet, en doet het niets anders? Is elke methode te volgen zonder het commentaar? Is er een abstractie, optie of generieke oplossing die nu nergens nodig is? Kan het met minder stappen of gewone code van boven naar beneden? Meld dit alleen als je een eenvoudigere versie met hetzelfde gedrag kunt laten zien, en zet die erbij. Zet een lezer hierdoor waarschijnlijk op het verkeerde been, dan is het *Belangrijk*, anders een *Suggestie*. Smaak is geen bevinding.
+   - **Prestaties en onderhoudbaarheid:** N+1-queries, duplicatie, structuur volgens de afspraken, dode code.
 5. **Bewijs controleren** (PR-modus): klopt wat de beschrijving beweert met de diff en de checks (`gh api repos/{owner}/{repo}/commits/<sha>/check-runs`)? Een bewering zonder bewijs is een bevinding.
 6. **Controleer je bevindingen** voordat je ze opschrijft: lees de omliggende code, zoek of het probleem elders is afgevangen, en laat weg wat je niet kunt onderbouwen. Een korte lijst met echte punten is beter dan een lange met ruis.
 
