@@ -83,7 +83,11 @@ Waar hieronder **vraag** staat, vraag je het in de modus met toezicht aan de geb
 6. **Functionele slices**: één commit per slice, met extra unit tests waar zinvol, geschreven tegen het gevraagde gedrag en niet tegen je implementatie. Commitbericht volgens de repo, anders `<type>: <short description> (#<n>)`. Stage alleen de bestanden van de slice. Bij een bug: de minimale wijziging die de oorzaak oplost; vergelijkbare fouten elders alleen melden.
 7. **Verifieer na elke slice**: bouwen, de tests van de geraakte projecten, format op de gewijzigde bestanden en geen nieuwe analyzer-warnings. Vergelijk met de baseline: alleen nieuwe failures tellen. Zit je na 3 pogingen op dezelfde fout vast: vraag. Na de laatste slice draai je dezelfde tests als de CI (kijk in `.github/workflows`).
    - Terugvaloptie: `dotnet build <solution>.slnx`, `dotnet test`, `dotnet format <solution>.slnx --verify-no-changes --no-restore --include <gewijzigde bestanden>`.
-8. **Review in een schone context**: jij hebt de code geschreven, dus jij beoordeelt hem niet. Doe zelf alleen een scopecheck (`git diff --stat origin/<default>...HEAD`).
+8. **Review in een schone context**: jij hebt de code geschreven, dus jij beoordeelt hem niet. Doe zelf vooraf alleen deze twee dingen:
+   - Een scopecheck: `git diff --stat origin/<default>...HEAD` bevat niets buiten het issue.
+   - Een eenvoudscheck. Lees je eigen diff alsof je hem voor het eerst ziet. Is een naam of methode niet meteen duidelijk, maak dan de code eenvoudiger in plaats van commentaar toe te voegen. Doe dat alleen in code die je zelf schreef of wijzigde, als eigen commit, en verifieer opnieuw.
+
+   Daarna de review:
    - Claude Code: laat de subagent `gh-reviewer` `/gh-review --branch <branch>` uitvoeren en geef hem alleen de branchnaam. Bestaat hij niet, gebruik dan een subagent met alleen leestools en dezelfde opdracht.
    - Geen subagent beschikbaar: met toezicht vraag je de gebruiker om `/gh-review --branch <branch>` in een nieuwe chat te draaien. Onbeheerd ga je door en zet je bovenaan de PR dat er geen review in een schone context is gedaan.
    - Verwerk blokkerende en belangrijke bevindingen binnen de scope als nieuwe commits en verifieer opnieuw. Ben je het oneens, verwerk de bevinding dan niet en noem hem met je reden. Suggesties en nits gaan ongewijzigd naar de PR. Waren er blokkerende bevindingen, laat de review dan één keer opnieuw doen. Blijft er een blokkerende bevinding over: vraag.

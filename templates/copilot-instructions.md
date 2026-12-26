@@ -12,6 +12,10 @@ Geen geheimen, geen persoonsgegevens, geen klantnamen als de repo ooit publiek o
 
 ## Taal en stijl
 
+- **Eenvoud en duidelijkheid eerst.** Wie een stuk code voor het eerst leest, of na een jaar opnieuw, moet het meteen begrijpen.
+  - Een naam zegt precies wat iets doet, en het doet niets anders.
+  - Schrijf de eenvoudigste code die werkt. Liever stappen die je van boven naar beneden leest dan callbacks, eigen retry-lussen en slimme generieke code.
+  - Commentaar zegt waarom, niet wat.
 - Code, identifiers en commitberichten: Engels. Overleg, documentatie en PR-teksten: Nederlands.
 - <Specifieke stijlregels die niet in `.editorconfig` staan.>
 - `.editorconfig` is leidend. <Welke regels zijn `error`?>

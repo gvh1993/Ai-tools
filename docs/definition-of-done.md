@@ -13,6 +13,7 @@ Checklist voor de `ado-`skills en de `gh-`skills ([.github/skills](../.github/sk
 - [ ] `dotnet test <solution>.slnx --filter "Category!=<excluded-category>"` is groen.
 
 ### Codekwaliteit
+- [ ] De gewijzigde code is gelezen alsof het de eerste keer is: elke naam zegt wat iets doet, en elke methode is duidelijk zonder commentaar. Zo niet, dan is de code eenvoudiger gemaakt, niet uitgelegd met extra commentaar.
 - [ ] `dotnet format <solution>.slnx --verify-no-changes --no-restore --include <gewijzigde bestanden>` is schoon. (De hele solution is dat nu niet; zie TODO.)
 - [ ] Geen nieuwe analyzer-warnings in gewijzigde code. `TreatWarningsAsErrors` staat niet aan, dus dit is een afspraak en geen afdwinging.
 - [ ] `.editorconfig` wordt gevolgd (o.a. accolades verplicht, file-scoped namespaces, beide `error`).
