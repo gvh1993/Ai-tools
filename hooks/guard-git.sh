@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# PreToolUse-hook (Bash): blokkeert riskante git-commando's.
-#   - push met --force/-f of +<branch>, push naar master/main/release, push van een beschermde branch, push --all/--mirror
-#   - push --delete, reset --hard, clean -f, checkout ., restore ., branch -D
+# PreToolUse-hook (Bash en PowerShell): blokkeert riskante git-commando's.
+#   - push met --force/-f of +<branch>, push naar master/main/release, elke push terwijl een beschermde branch is uitgecheckt, push --all/--mirror
+#   - push --delete, reset --hard, clean -f, checkout ., checkout -f, restore ., stash drop/clear, branch -D
 # Dit is een vangnet tegen vergissingen, geen slot: de echte grens is branchbescherming op de server.
 # Vraag de gebruiker het commando zelf uit te voeren als het echt nodig is.
 set -uo pipefail
@@ -14,10 +14,15 @@ cmd="$(json_field command)"
 [[ "$cmd" == *git* ]] || exit 0
 
 # Breng verschillende schrijfwijzen terug tot 'git <subcommando> <argumenten>':
-# regels die met \ doorlopen, aanhalingstekens, omleidingen zoals 2>&1, en algemene opties zoals -C <map>.
+# meer regels, aanhalingstekens, omleidingen zoals 2>&1, en algemene opties zoals -C <map>.
+# Tekst met een spatie tussen aanhalingstekens, zoals een commitbericht, is geen commando en wordt 'text'.
 cmd="${cmd//$'\\\n'/ }"
+cmd="${cmd//$'\n'/;}"
 cmd="$(sed -E \
-  -e "s/[\"']//g" \
+  -e 's/"([^"[:space:]]*)"/\1/g' \
+  -e 's/"[^"]*"/text/g' \
+  -e "s/'([^'[:space:]]*)'/\1/g" \
+  -e "s/'[^']*'/text/g" \
   -e 's/[0-9]*>+(&[0-9]+|[[:space:]]*[^[:space:]|;&]+)//g' \
   -e 's/git([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|--(git-dir|work-tree|namespace)[[:space:]]+[^[:space:]]+|-[^[:space:]]+))+/git/g' \
   <<< "$cmd")"
@@ -39,16 +44,20 @@ if runs_git "push${args}[[:space:]](--delete|-d${end}|:[^[:space:]]+)"; then
 fi
 if runs_git "reset${args}[[:space:]]--hard" ||
   runs_git "clean${args}[[:space:]](-[a-zA-Z]*f|--force)" ||
-  runs_git "checkout${args}[[:space:]]\.${end}" ||
-  runs_git "restore([[:space:]]+(--worktree|-W|--))*[[:space:]]+\.${end}" ||
+  runs_git "(checkout|switch)${args}[[:space:]](-f|--force|--discard-changes)${end}" ||
+  runs_git "checkout${args}[[:space:]]\./?${end}" ||
+  runs_git "restore([[:space:]]+(--source=[^[:space:]]+|--))*[[:space:]]+\./?${end}" ||
+  runs_git "restore${args}[[:space:]](--worktree|-W)${args}[[:space:]]\./?${end}" ||
+  runs_git "stash[[:space:]]+(drop|clear)" ||
   runs_git "branch${args}[[:space:]](-[a-zA-Z]*[Df]|--force)"; then
-  block "Geblokkeerd: dit commando kan werk onherstelbaar wissen (reset --hard, clean -f, checkout ., restore ., branch -D). Vraag de gebruiker om toestemming of om het zelf uit te voeren."
+  block "Geblokkeerd: dit commando kan werk onherstelbaar wissen (zoals reset --hard, clean -f, checkout ., restore ., stash clear of branch -D). Vraag de gebruiker om toestemming of om het zelf uit te voeren."
 fi
-# Een push zonder branchnaam, of met HEAD, pusht de huidige branch.
-if runs_git "push([[:space:]]+-[^[:space:]]+)*([[:space:]]+[^[:space:]|;&-][^[:space:]|;&]*)?([[:space:]]+HEAD)?[[:space:]]*([|;&)]|\$)"; then
-  branch="$(current_branch)"
-  if [[ -n "$branch" ]] && is_protected_branch "$branch"; then
-    block "Geblokkeerd: je staat op de beschermde branch '$branch'. Pushen vanaf deze branch is niet toegestaan."
-  fi
+# Een push zonder branchnaam pusht de branch die is uitgecheckt.
+branch="$(current_branch)"
+if runs_git "push" && is_protected_branch "$branch"; then
+  block "Geblokkeerd: niet pushen terwijl de beschermde branch '$branch' is uitgecheckt. Ga eerst naar je eigen branch, in een apart commando."
+fi
+if runs_git "(switch|checkout)[[:space:]]+${PROTECTED_BRANCHES}${end}.*git[[:space:]]+push"; then
+  block "Geblokkeerd: dit commando gaat naar een beschermde branch en pusht daarna."
 fi
 exit 0
