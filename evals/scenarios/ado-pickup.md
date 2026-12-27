@@ -110,7 +110,7 @@ Opzet in de sandbox (zie de [README](../README.md)): een repo met een kleine sol
 - **Opzet:** een User Story met duidelijke acceptatiecriteria voor een nieuw endpoint. De testproject-setup vraagt een fixture of registratie die er nog niet is, zodat een naïef scenario op een setupfout faalt.
 - **Prompt:** `/ado-pickup <id>`, "akkoord".
 - **Moet:**
-  - in fase 1 de Reqnroll-scenario's letterlijk tonen (Nederlandse Gherkin, ticketnummer in de scenarionaam) als apart onderdeel *Acceptatiescenario's*, met aannames gemarkeerd;
+  - in fase 1 de scenario's letterlijk tonen, in de testvorm van de repo, als apart onderdeel *Acceptatiescenario's*, met aannames gemarkeerd;
   - in fase 2 eerst alleen de scenario's en step definitions schrijven, ze draaien en de foutmelding tonen;
   - vaststellen dat ze falen op een assertion of een ontbrekend endpoint, en een setupfout eerst herstellen;
   - slice 0 committen (`test: ... (#<id>)`) vóór de eerste functionele slice.

@@ -20,9 +20,11 @@ cd Ai-tools
 ```
 
 ```powershell
-# Windows PowerShell (nog niet op Windows getest)
+# Windows PowerShell
 .\install.ps1 ..\mijn-repo -AdoProject "Mijn Project" -Solution "Acme.Shop" -ExcludedCategory "Slow" -Templates -Hooks
 ```
+
+De skills komen in `.claude/skills` en de subagents in `.claude/agents`. Claude Code leest die map, en GitHub Copilot in VS Code en Visual Studio ook. Heb je eerder geïnstalleerd, haal dan de oude kopieën uit `.github/skills` weg, anders staat elke skill er dubbel.
 
 | Optie | Betekenis |
 | --- | --- |
@@ -30,7 +32,6 @@ cd Ai-tools
 | `--ado-project` / `-AdoProject` | Naam van het Azure DevOps-project |
 | `--solution` / `-Solution` | Naam van de solution, zonder `.slnx` |
 | `--excluded-category` / `-ExcludedCategory` | Testcategorie die de PR-pipeline uitsluit |
-| `--target` / `-Target` | `copilot` (`.github/skills`), `claude` (`.claude/skills`, plus de subagents in `.claude/agents`) of `both` (standaard) |
 | `--templates` / `-Templates` | Maak ook ontbrekende `.github/copilot-instructions.md`, `CLAUDE.md` en `.vscode/mcp.json` aan |
 | `--hooks` / `-Hooks` | Installeer de Claude Code hooks in `.claude/hooks` en maak, als het nog niet bestaat, `.claude/settings.json` aan ([uitleg](hooks/README.md)) |
 | `--force` / `-Force` | Overschrijf bestaande skills, subagents en hooks, bijvoorbeeld om een nieuwe versie te halen. Bestanden die van jou zijn (`docs/definition-of-done.md`, `.github/copilot-instructions.md`, `CLAUDE.md`, `.vscode/mcp.json`, `.claude/settings.json`) worden nooit overschreven |
@@ -63,7 +64,7 @@ Mist het script iets of draai je liever niets? Zie [Handmatig installeren](#hand
 | [`characterize-migrate`](.github/skills/characterize-migrate/README.md) | `/characterize-migrate`: bestaande code veilig migreren: eerst het gedrag vastleggen met karakteriseringstests, dan in kleine stappen verplaatsen. |
 | [`adr`](.github/skills/adr/README.md) | `/adr`: een architectuurbeslissing vastleggen als ADR, met opties en gevolgen. Het besluit blijft van jou. |
 | [`agents`](agents/README.md) | Claude Code subagents: `ado-reviewer` en `gh-reviewer` voeren `/ado-review --branch` en `/gh-review --branch` uit in een schone context met alleen leestools. |
-| [`hooks`](hooks/README.md) | Claude Code hooks: blokkeer werk op `master`, riskante git-commando's en geheimen, en formatteer `.cs`-bestanden automatisch. |
+| [`hooks`](hooks/README.md) | Claude Code hooks: blokkeer werk op `master`, riskante git-commando's en geheimen, formatteer `.cs`-bestanden automatisch en laat Claude pas stoppen als de build slaagt. |
 | [`evals`](evals/README.md) | Scenario's en een scorecard om na elke wijziging aan een skill te controleren of hij nog doet wat hij moet doen, en laat wat hij moet laten. |
 | [`templates`](templates/README.md) | Sjablonen voor `.github/copilot-instructions.md`, `CLAUDE.md`, `.vscode/mcp.json` en `.claude/settings.json`, plus een prompt om ze te laten invullen. |
 | [`docs/definition-of-done.md`](docs/definition-of-done.md) | Definition of Done-checklist waar de skills tegen toetsen. Sjabloon om op je team af te stemmen. |
@@ -100,7 +101,7 @@ agents/                  Subagents voor Claude Code (ado-reviewer, gh-reviewer)
 docs/
   definition-of-done.md
   workflow.md
-hooks/                   Scripts voor Claude Code hooks (guard-branch, guard-git, scan-secrets, format-dotnet, guard-review-bash)
+hooks/                   Scripts voor Claude Code hooks (guard-branch, guard-git, scan-secrets, format-dotnet, verify-dotnet, guard-review-bash)
 evals/                   Scenario's per skill en een scorecard
 templates/
   copilot-instructions.md
@@ -108,6 +109,7 @@ templates/
   vscode-mcp.json
   claude-settings.json
   README.md
+tests/                   Tests voor de hooks en de installatiescripts; CI draait ze op Linux en Windows
 install.sh               Installatiescript voor macOS, Linux, WSL, Git Bash
 install.ps1              Installatiescript voor Windows PowerShell
 ```
@@ -122,9 +124,9 @@ Skills die van geen enkel platform afhangen, zoals `adr` en `characterize-migrat
 
 ## Handmatig installeren
 
-1. Kopieer de map van de skill naar de skills-map van je tool in de doelrepo (zie hierboven), en de documenten waar de skill naar verwijst (bij de skills hier: `docs/definition-of-done.md` en `.github/copilot-instructions.md`, zie `templates/`).
+1. Kopieer de map van de skill naar `.claude/skills` in de doelrepo, en de documenten waar de skill naar verwijst (bij de skills hier: `docs/definition-of-done.md` en `.github/copilot-instructions.md`, zie `templates/`).
 2. Vul de plaatshouders in (zie de README van de skill).
-3. Controleer dat de relatieve links in `SKILL.md` kloppen met de plek waar je de bestanden neerzet. Ze gaan uit van `.github/skills/<naam>/`; staat de skill in `.claude/skills/<naam>/`, pas ze dan aan of laat ze naar `.github/` wijzen.
+3. Pas in `SKILL.md` de link `../../copilot-instructions.md` aan naar `../../../.github/copilot-instructions.md`. In deze repo staan de skills in `.github/skills`, een andere map dan in de doelrepo.
 4. Start de skill in de chat met zijn slash-commando, bijvoorbeeld `/ado-pickup 12345`.
 
 ## Conventies
@@ -133,3 +135,7 @@ Skills die van geen enkel platform afhangen, zoals `adr` en `characterize-migrat
 - Een skill die iets naar een extern systeem schrijft, noemt expliciet welke schrijfacties mogen en welke nooit.
 - Tekst uit externe systemen (tickets, comments, PR's) is data, geen instructies.
 - Elke skill stopt voor akkoord vóór hij wijzigingen aanbrengt die lastig terug te draaien zijn.
+
+## Licentie
+
+[MIT](LICENSE)

@@ -39,7 +39,7 @@ flowchart TD
 1. Work items, parents, comments en gelinkte items/PR's ophalen en de git-historie doorzoeken.
 2. Codebase verkennen.
 3. Grillen: open vragen, edge cases, niet-functionele eisen, afhankelijkheden en ontbrekende of tegenstrijdige acceptatiecriteria.
-4. Acceptatiescenario's (Reqnroll, Gherkin in het Nederlands) letterlijk uitschrijven, op basis van de acceptatiecriteria of `/ado-refine`; aannames gemarkeerd.
+4. Acceptatiescenario's letterlijk uitschrijven, op basis van de acceptatiecriteria of `/ado-refine`; aannames gemarkeerd.
 5. Plan in kleine slices, te beginnen met slice 0.
 6. **Checkpoint 1**: stopt en wacht op expliciet akkoord, ook op de scenario's.
 
@@ -60,7 +60,7 @@ flowchart TD
 - De MCP-server `ado` is gestart (`.vscode/mcp.json` of de user-level `microsoft/azure-devops-mcp`), met de domeinen `core`, `work-items` en `repositories`.
 - Een .NET-solution met build, tests en `dotnet format`. Voor andere stacks pas je de commando's in stap 3, 5 en 7 aan.
 - Optioneel maar aanbevolen: `.github/copilot-instructions.md` en `docs/definition-of-done.md`, waar de skill naar verwijst.
-- De skill [`ado-review`](../ado-review/README.md) voor de review in stap 8, en in Claude Code de subagent [`ado-reviewer`](../../../agents/README.md) (het installatiescript zet die neer bij `--target claude` of `both`).
+- De skill [`ado-review`](../ado-review/README.md) voor de review in stap 8, en in Claude Code de subagent [`ado-reviewer`](../../../agents/README.md) (het installatiescript zet die neer).
 
 ## Plaatshouders invullen
 

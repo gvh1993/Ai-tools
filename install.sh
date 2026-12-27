@@ -9,7 +9,8 @@ usage() {
   cat <<'EOF'
 Gebruik: install.sh <doelrepo> [opties]
 
-Kopieert de skills naar de doelrepo en vult de plaatshouders in.
+Kopieert de skills naar .claude/skills en de subagents naar .claude/agents van de doelrepo en vult de
+plaatshouders in. Claude Code en GitHub Copilot lezen allebei .claude/skills.
 
 Opties:
   --platform <ado|gh|all>         Welke skills: voor Azure DevOps, voor GitHub of beide (standaard: ado). Skills zonder
@@ -17,9 +18,6 @@ Opties:
   --ado-project <naam>            Vult <ado-project> in
   --solution <naam>               Vult <solution> in (zonder .slnx)
   --excluded-category <naam>      Vult <excluded-category> in
-  --target <copilot|claude|both>  Waar de skills komen: .github/skills, .claude/skills of beide (standaard: both).
-                                  Bij claude en both komen ook de subagents in .claude/agents (met hun hook-scripts
-                                  in .claude/hooks)
   --templates                     Maak ook ontbrekende bestanden aan: .github/copilot-instructions.md,
                                   CLAUDE.md en .vscode/mcp.json
   --hooks                         Installeer de Claude Code hooks in .claude/hooks en maak, als dat nog niet
@@ -37,7 +35,6 @@ TARGET_REPO=""
 ADO_PROJECT=""
 SOLUTION=""
 EXCLUDED_CATEGORY=""
-TARGET="both"
 PLATFORM="ado"
 WITH_TEMPLATES=0
 WITH_HOOKS=0
@@ -56,7 +53,6 @@ while [[ $# -gt 0 ]]; do
     --solution) need_value "$@"; SOLUTION="$2"; shift 2 ;;
     --excluded-category) need_value "$@"; EXCLUDED_CATEGORY="$2"; shift 2 ;;
     --platform) need_value "$@"; PLATFORM="$2"; shift 2 ;;
-    --target) need_value "$@"; TARGET="$2"; shift 2 ;;
     --templates) WITH_TEMPLATES=1; shift ;;
     --hooks) WITH_HOOKS=1; shift ;;
     --force) FORCE=1; shift ;;
@@ -75,11 +71,6 @@ if [[ -z "$TARGET_REPO" ]]; then
   usage >&2
   exit 2
 fi
-
-case "$TARGET" in
-  copilot|claude|both) ;;
-  *) echo "Fout: --target moet copilot, claude of both zijn." >&2; exit 2 ;;
-esac
 
 case "$PLATFORM" in
   ado|gh|all) ;;
@@ -158,30 +149,23 @@ copy_file() {
 }
 
 # Skills
-dests=()
-[[ "$TARGET" == "copilot" || "$TARGET" == "both" ]] && dests+=("$TARGET_REPO/.github/skills")
-[[ "$TARGET" == "claude" || "$TARGET" == "both" ]] && dests+=("$TARGET_REPO/.claude/skills")
-
 found=0
 for skill_dir in "$SCRIPT_DIR"/.github/skills/*/; do
   [[ -f "${skill_dir}SKILL.md" ]] || continue
   found=1
   name="$(basename "$skill_dir")"
   in_platform "$name" || continue
-  for dest in "${dests[@]}"; do
-    if copy_dir "${skill_dir%/}" "$dest/$name"; then
-      fill_placeholders "$dest/$name"
-      # In .claude/skills staat de skill een niveau anders dan in .github/skills: pas de link naar de instructies aan.
-      if [[ "$dest" == "$TARGET_REPO/.claude/skills" ]]; then
-        while IFS= read -r -d '' f; do
-          tmp="$(mktemp)"
-          sed -e 's|\.\./\.\./copilot-instructions\.md|../../../.github/copilot-instructions.md|g' "$f" > "$tmp"
-          cat "$tmp" > "$f"
-          rm -f "$tmp"
-        done < <(find "$dest/$name" -type f -name '*.md' -print0)
-      fi
-    fi
-  done
+  dest="$TARGET_REPO/.claude/skills/$name"
+  if copy_dir "${skill_dir%/}" "$dest"; then
+    fill_placeholders "$dest"
+    # In deze repo staan de skills in .github/skills, in de doelrepo in .claude/skills: pas de link naar de instructies aan.
+    while IFS= read -r -d '' f; do
+      tmp="$(mktemp)"
+      sed -e 's|\.\./\.\./copilot-instructions\.md|../../../.github/copilot-instructions.md|g' "$f" > "$tmp"
+      cat "$tmp" > "$f"
+      rm -f "$tmp"
+    done < <(find "$dest" -type f -name '*.md' -print0)
+  fi
 done
 
 if [[ $found -eq 0 ]]; then
@@ -207,6 +191,8 @@ if [[ $WITH_TEMPLATES -eq 1 ]]; then
 fi
 
 # Hooks (Claude Code)
+# Dit .gitattributes-bestand houdt de scripts op LF, ook als een collega de doelrepo op Windows uitcheckt.
+copy_file "$SCRIPT_DIR/.gitattributes" "$TARGET_REPO/.claude/hooks/.gitattributes" || true
 SETTINGS_EXISTS=0
 if [[ $WITH_HOOKS -eq 1 ]]; then
   for h in "$SCRIPT_DIR"/hooks/*.sh; do
@@ -224,20 +210,18 @@ if [[ $WITH_HOOKS -eq 1 ]]; then
 fi
 
 # Subagents (Claude Code) met de hook-scripts die ze in hun frontmatter gebruiken
-if [[ "$TARGET" == "claude" || "$TARGET" == "both" ]]; then
-  for a in "$SCRIPT_DIR"/agents/*.md; do
-    [[ -f "$a" && "$(basename "$a")" != "README.md" ]] || continue
-    in_platform "$(basename "$a")" || continue
-    copy_file "$a" "$TARGET_REPO/.claude/agents/$(basename "$a")" || true
+for a in "$SCRIPT_DIR"/agents/*.md; do
+  [[ -f "$a" && "$(basename "$a")" != "README.md" ]] || continue
+  in_platform "$(basename "$a")" || continue
+  copy_file "$a" "$TARGET_REPO/.claude/agents/$(basename "$a")" || true
+done
+# Met --hooks staan deze scripts er al.
+if [[ $WITH_HOOKS -eq 0 ]]; then
+  for h in lib.sh guard-review-bash.sh; do
+    if copy_file "$SCRIPT_DIR/hooks/$h" "$TARGET_REPO/.claude/hooks/$h"; then
+      chmod +x "$TARGET_REPO/.claude/hooks/$h"
+    fi
   done
-  # Met --hooks staan deze scripts er al.
-  if [[ $WITH_HOOKS -eq 0 ]]; then
-    for h in lib.sh guard-review-bash.sh; do
-      if copy_file "$SCRIPT_DIR/hooks/$h" "$TARGET_REPO/.claude/hooks/$h"; then
-        chmod +x "$TARGET_REPO/.claude/hooks/$h"
-      fi
-    done
-  fi
 fi
 
 echo "Geïnstalleerd in $TARGET_REPO:"

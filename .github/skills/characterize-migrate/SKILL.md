@@ -18,6 +18,7 @@ Gebruik (voor mensen)
 
 Het argument beschrijft het onderdeel (een pad, module, feature of klasse) en optioneel het doelpatroon (bijvoorbeeld modulaire monoliet, een eigen module, een DDD-aggregate, hexagonale opzet). Ontbreekt het onderdeel, vraag ernaar en doe niets anders.
 Code en identifiers blijven Engels, overleg en documentatie Nederlands.
+`<default>` is hieronder de standaardbranch: `git rev-parse --abbrev-ref origin/HEAD` zonder `origin/` ervoor. Levert dat niets op, gebruik dan `main` of `master`, welke op `origin` bestaat. Bestaan ze allebei, vraag het dan.
 
 ## Harde regels
 
@@ -57,7 +58,7 @@ In fase 1 wijzig je geen bestanden en maak je geen branch.
 
 ## Fase 2: vastleggen en verplaatsen (alleen na expliciet akkoord)
 
-1. **Voorcontroles**: `git status` moet schoon zijn (zo niet: stop en vraag). Vraag de branchnaam als de gebruiker die niet heeft genoemd; standaard `refactor/<korte-naam>`. Maak de branch vanaf `origin/master` (`git fetch origin`, dan `git switch -c <branch> origin/master`); staat de branch al, schakel er dan naar over.
+1. **Voorcontroles**: `git status` moet schoon zijn (zo niet: stop en vraag). Vraag de branchnaam als de gebruiker die niet heeft genoemd; standaard `refactor/<korte-naam>`. Maak de branch vanaf `origin/<default>` (`git fetch origin`, dan `git switch -c <branch> origin/<default>`); staat de branch al, schakel er dan naar over.
 2. **Baseline**: `dotnet build <solution>.slnx` en `dotnet test` voor de geraakte projecten, vóór de eerste wijziging. Faalt de build, stop en vraag. Leg tests vast die al falen en repareer ze niet; meld ze in het eindrapport.
 3. **Per slice, in deze volgorde:**
    1. **Vastleggen.** Schrijf karakteriseringstests voor het gedrag uit de inventaris dat deze slice raakt. Een karakteriseringstest asserteert wat de code nu doet, niet wat hij zou moeten doen: draai de code, kijk naar de uitkomst en leg die vast (bijvoorbeeld als *golden master* of *approval*-test voor grote uitvoer). Beheers tijd, willekeur en omgeving met naden. Test op het laagste niveau waarop het gedrag zichtbaar is.
@@ -69,10 +70,10 @@ In fase 1 wijzig je geen bestanden en maak je geen branch.
 4. **Verifiëren na elke slice**:
    - `dotnet build <solution>.slnx`
    - `dotnet test <pad-naar-testproject>.csproj` voor de geraakte projecten; vergelijk met de baseline (alleen nieuwe failures tellen)
-   - `dotnet format <solution>.slnx --verify-no-changes --no-restore --include <gewijzigde bestanden>` (lijst ze met `git diff --name-only origin/master...HEAD`)
+   - `dotnet format <solution>.slnx --verify-no-changes --no-restore --include <gewijzigde bestanden>` (lijst ze met `git diff --name-only origin/<default>...HEAD`)
    - nieuwe analyzer-warnings in jouw code oplossen
    - na de laatste slice: `dotnet test <solution>.slnx --filter "Category!=<excluded-category>"`
-5. **Self-review**: loop `git diff origin/master...HEAD` na en controleer dat er geen publiek contract is veranderd, dat er geen gedragsverandering is ingeslopen (alleen toegestane testwijzigingen), dat er niets buiten de scope is aangeraakt en dat geheimen en persoonsgegevens ontbreken. Controleer ook de [Definition of Done](../../../docs/definition-of-done.md) waar die van toepassing is.
+5. **Self-review**: loop `git diff origin/<default>...HEAD` na en controleer dat er geen publiek contract is veranderd, dat er geen gedragsverandering is ingeslopen (alleen toegestane testwijzigingen), dat er niets buiten de scope is aangeraakt en dat geheimen en persoonsgegevens ontbreken. Controleer ook de [Definition of Done](../../../docs/definition-of-done.md) waar die van toepassing is.
 6. **PR-beschrijving** als tekst (Nederlands): wat is verplaatst en waarom, hoe het gedrag is geborgd (welke karakteriseringstests), wat bewust niet is veranderd, risico's en aandachtspunten voor de reviewer, en hoe je kunt terugdraaien. Push en maak een PR alleen als de gebruiker erom vraagt (nooit `--force`).
 
 ## Eindrapport

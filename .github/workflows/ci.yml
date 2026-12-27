@@ -1,0 +1,58 @@
+# Tests the hooks and both install scripts, on Linux and on Windows.
+# The skills themselves are text for a model: evals/README.md explains how those are checked.
+# Actions are pinned to a commit SHA, because a tag can be moved.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the scripts
+        run: shellcheck --severity=warning --external-sources --source-path=SCRIPTDIR hooks/*.sh tests/*.sh install.sh
+
+      - name: Test the hooks
+        run: tests/test-hooks.sh
+
+      - name: Test the hooks without jq
+        run: HOOKS_FORCE_SED=1 tests/test-hooks.sh
+
+      - name: Test install.sh
+        run: |
+          git init --quiet "$RUNNER_TEMP/target"
+          ./install.sh "$RUNNER_TEMP/target" --platform gh --solution Acme.Shop --excluded-category Slow --templates --hooks
+          tests/check-install.sh "$RUNNER_TEMP/target"
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows PowerShell 5.1 and PowerShell 7
+        shell: [powershell, pwsh]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Test the hooks in Git Bash
+        shell: bash
+        run: tests/test-hooks.sh
+
+      - name: Run install.ps1
+        run: |
+          git init --quiet target
+          ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File install.ps1 target -Platform gh -Solution Acme.Shop -ExcludedCategory Slow -Templates -Hooks
+
+      - name: Check the installation
+        shell: bash
+        run: tests/check-install.sh target
