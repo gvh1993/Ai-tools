@@ -43,14 +43,14 @@ Code en identifiers blijven Engels, het rapport is in het Nederlands.
 4. **Toetsen** tegen [copilot-instructions.md](../../copilot-instructions.md) en de [Definition of Done](../../../docs/definition-of-done.md). Kijk in elk geval naar:
    - **Correctheid:** doet de code wat de work items vragen? Ontbrekende gevallen, off-by-one, null-afhandeling, async/await-fouten, concurrency, tijd en tijdzones, afronding.
    - **Scope:** hoort alles in de diff bij het work item? Ongevraagde refactors of opgeruimde bestanden.
-   - **Tests:** is nieuw gedrag getest, op het juiste niveau, met zinvolle asserties? Bij een bugfix: faalt de test zonder de fix, en lost de fix de oorzaak op en niet alleen het symptoom? Zijn testfixtures geregistreerd?
+   - **Tests:** is nieuw gedrag getest, op het juiste niveau, met zinvolle asserties? Bij een bugfix: faalt de test zonder de fix, en lost de fix de oorzaak op en niet alleen het symptoom?
    - **Beveiliging en privacy:** autorisatie, invoervalidatie, injectie, geheimen, persoonsgegevens in logs of foutmeldingen.
    - **Data en migraties:** EF-migratie aanwezig bij entity-wijzigingen, migratie veilig voor bestaande data, indexen, lange transacties.
-   - **API's:** routes, versiebeheer, breaking changes, registratie in de API-gateway, unieke route-namen.
+   - **API's:** routes, versiebeheer, breaking changes.
    - **Prestaties:** N+1-queries, onnodig laden, synchrone aanroepen in async code.
    - **Eenvoud:** lees de gewijzigde code alsof je hem voor het eerst ziet. Zegt elke naam precies wat iets doet, en doet het niets anders? Is elke methode te volgen zonder het commentaar? Is er een abstractie, optie of generieke oplossing die nu nergens nodig is? Kan het met minder stappen of gewone code van boven naar beneden? Meld dit alleen als je een eenvoudigere versie met hetzelfde gedrag kunt laten zien, en zet die erbij. Zet een lezer hierdoor waarschijnlijk op het verkeerde been, dan is het *Belangrijk*, anders een *Suggestie*. Smaak is geen bevinding.
    - **Onderhoudbaarheid:** structuur volgens de projectafspraken, duplicatie, geen dode code.
-   - **Conventies:** `.editorconfig`, validators en resources, foutteksten, commitberichten (`<type>: <omschrijving> (#<id>)`), PR-beschrijving met `Related work items` (in branch-modus: *niet te beoordelen*, er is nog geen PR).
+   - **Conventies:** `.editorconfig`, commitberichten (`<type>: <omschrijving> (#<id>)`), PR-beschrijving met `Related work items` (in branch-modus: *niet te beoordelen*, er is nog geen PR).
 5. **Controleer je bevindingen** voordat je ze opschrijft: lees het omliggende bestand, zoek of het probleem elders al is afgevangen, en laat bevindingen weg die je niet kunt onderbouwen. Een korte lijst met echte punten is beter dan een lange lijst met ruis.
 
 ## Rapport

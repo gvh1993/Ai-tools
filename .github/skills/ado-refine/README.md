@@ -13,7 +13,7 @@ Een rapport als tekst met:
 
 1. een samenvatting en een oordeel per item (*klaar*, *bijna klaar*, *niet klaar*);
 2. vragen voor de PO en voor de ontwikkelaar, elk met een voorgestelde aanname;
-3. voorgestelde acceptatiecriteria als Gherkin in het Nederlands (voor Reqnroll);
+3. voorgestelde acceptatiecriteria in de testvorm van de repo, bijvoorbeeld Gherkin voor Reqnroll;
 4. de impact op de codebase (projecten, endpoints, entities, migraties, tests);
 5. een splitsingsvoorstel en een grove omvangsindicatie bij grote items;
 6. risico's en eventuele spikes;
