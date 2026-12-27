@@ -24,7 +24,8 @@ param(
     [string]$Solution = '',
     [string]$ExcludedCategory = '',
 
-    # Maak ook ontbrekende bestanden aan: .github/copilot-instructions.md, CLAUDE.md en .vscode/mcp.json
+    # Maak ook ontbrekende bestanden aan: .github/copilot-instructions.md, CLAUDE.md,
+    # .vscode/mcp.json (ado) en .github/ISSUE_TEMPLATE/requirements.md (gh)
     [switch]$Templates,
 
     # Installeer de Claude Code hooks in .claude/hooks en maak, als dat nog niet bestaat, .claude/settings.json aan
@@ -158,6 +159,9 @@ if ($Templates) {
     # Dit sjabloon start alleen de MCP-server voor Azure DevOps.
     if ($Platform -ne 'gh') {
         [void](Copy-OneFile (Join-Path $SourceRoot 'templates/vscode-mcp.json') (Join-Path $TargetRepo '.vscode/mcp.json') -Keep)
+    }
+    if ($Platform -ne 'ado') {
+        [void](Copy-OneFile (Join-Path $SourceRoot 'templates/requirements.md') (Join-Path $TargetRepo '.github/ISSUE_TEMPLATE/requirements.md') -Keep)
     }
 }
 

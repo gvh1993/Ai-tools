@@ -18,7 +18,7 @@ done
 # Copilot leest .claude/skills ook, dus een tweede kopie zou elke skill dubbel tonen.
 [[ -e .github/skills ]] && fail "skills staan ook in .github/skills"
 for file in .claude/agents/gh-reviewer.md .claude/settings.json .claude/hooks/.gitattributes \
-  .github/copilot-instructions.md docs/definition-of-done.md CLAUDE.md; do
+  .github/copilot-instructions.md .github/ISSUE_TEMPLATE/requirements.md docs/definition-of-done.md CLAUDE.md; do
   [[ -f "$file" ]] || fail "$file ontbreekt"
 done
 
