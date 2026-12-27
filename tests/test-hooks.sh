@@ -69,11 +69,21 @@ git checkout HEAD -- .
 git restore .
 git branch -D feature/12
 git branch --delete --force feature/12
+git checkout -f main
+git checkout ./
+git switch --discard-changes feature/13
+git restore --source=HEAD .
+git restore --staged --worktree .
+git stash clear
 git status && git push --force
+git -C "/my folder" push --force
+git commit -m "Add text" && git push origin "main" && echo "all done"
+git switch main && git merge feature/12 && git push
 COMMANDS
-if command -v jq >/dev/null 2>&1; then
-  blocks_command guard-git.sh $'git push \\\n  --force'
-fi
+blocks_command guard-git.sh $'git push \\\n  --force'
+blocks_command guard-git.sh $'git push origin main\necho done'
+blocks_command guard-git.sh $'git switch main\ngit push'
+allows_command guard-git.sh $'git commit -m "Add a guard\n\nIt blocks git push --force."'
 while IFS= read -r cmd; do allows_command guard-git.sh "$cmd"; done <<'COMMANDS'
 git status
 git push
@@ -89,7 +99,8 @@ git checkout -- src/Program.cs
 git restore --staged .
 git restore ./src/Program.cs
 git branch -d feature/12
-git commit -m "Describe main and --force"
+git commit -m "Explain why git push --force is blocked"
+grep -rn 'git push origin main' docs
 dotnet build
 COMMANDS
 
@@ -99,10 +110,12 @@ git push
 git push -q
 git push origin
 git push -u origin HEAD
+git push origin -u
+git push origin @
 git push 2>&1
 git push; echo done
 COMMANDS
-allows_command guard-git.sh "git push origin feature/12"
+allows_command guard-git.sh "git pull"
 
 echo "guard-branch.sh"
 edit='{"tool_input":{"file_path":"src/Program.cs"}}'
@@ -119,6 +132,8 @@ expect 2 "connectionstring" '{"tool_input":{"content":"Host=db;Pass''word=verzon
 expect 2 "AWS-key" '{"tool_input":{"content":"AK''IAABCDEFGHIJKLMNOP"}}' scan-secrets.sh
 expect 2 "private key" '{"tool_input":{"content":"-----BEGIN RSA PRI''VATE KEY-----"}}' scan-secrets.sh
 expect 0 "plaatshouder" '{"tool_input":{"content":"Host=db;Password=<password>"}}' scan-secrets.sh
+expect 0 "wachtwoord dat niet in de code staat" '{"tool_input":{"content":"var password = GetPassword(); options.Password = settings.Password;"}}' scan-secrets.sh
+expect 0 "geheim weghalen" '{"tool_input":{"old_string":"\"Host=db;Pass''word=verzonnen1\"","new_string":"settings"}}' scan-secrets.sh
 expect 0 "gewone code" '{"tool_input":{"content":"var total = a + b;"}}' scan-secrets.sh
 
 echo "guard-review-bash.sh"
@@ -157,13 +172,17 @@ cd "$CLAUDE_PROJECT_DIR" || exit 1
 touch Acme.slnx
 git add Acme.slnx
 git -c user.name=test -c user.email=test@example.com commit -q -m solution
+git update-ref refs/remotes/origin/HEAD HEAD
 
 first='{"stop_hook_active":false}'
 again='{"stop_hook_active":true}'
 touch broken-build
 expect 0 "niets veranderd, dus niet bouwen" "$first" verify-dotnet.sh
 echo "class Program;" > Program.cs
-expect 2 "build faalt, 1e keer" "$first" verify-dotnet.sh
+expect 2 "build faalt, nieuw bestand" "$first" verify-dotnet.sh
+git add Program.cs
+git -c user.name=test -c user.email=test@example.com commit -q -m program
+expect 2 "build faalt, 1e keer, alles gecommit" "$first" verify-dotnet.sh
 expect 2 "build faalt, 2e keer" "$again" verify-dotnet.sh
 expect 2 "build faalt, 3e keer" "$again" verify-dotnet.sh
 expect 0 "build faalt, maar het maximum is bereikt" "$again" verify-dotnet.sh

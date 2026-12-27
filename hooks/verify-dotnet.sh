@@ -3,7 +3,7 @@
 # Dit is een sensor: CLAUDE.md kan vragen om te bouwen en te testen, deze hook dwingt het af.
 #
 # - Draait alleen als er sinds de laatste geslaagde controle iets veranderd is aan code of projectbestanden
-#   (of er een nieuwe commit is). Een beurt zonder wijzigingen kost dus niets.
+#   (of er een nieuwe commit is), en de code anders is dan op de standaardbranch (origin/HEAD). Een beurt zonder wijzigingen kost dus niets.
 # - Faalt de build of een test, dan blokkeert de hook (exit 2) en krijgt Claude de foutregels te zien.
 # - Lusbeveiliging: na VERIFY_DOTNET_MAX_BLOCKS (standaard 3) blokkades op rij laat de hook Claude stoppen
 #   en meldt hij aan jou dat de controle nog faalt.
@@ -93,9 +93,8 @@ fi
 last_passed="$(cat "$passed_file" 2>/dev/null || true)"
 if [[ -n "$fingerprint" ]]; then
   [[ "$fingerprint" == "$last_passed" ]] && exit 0
-  # Eerste beurt van een sessie zonder wijzigingen: wat gecommit is, is aan CI. Onthoud het als startpunt.
-  if [[ $tree_clean -eq 1 && -z "$last_passed" ]]; then
-    printf '%s' "$fingerprint" > "$passed_file"
+  # Dezelfde code als de standaardbranch van de remote: die is aan CI.
+  if [[ $tree_clean -eq 1 ]] && git diff --quiet origin/HEAD -- "${paths[@]}" 2>/dev/null; then
     exit 0
   fi
 fi

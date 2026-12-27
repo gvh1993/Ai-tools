@@ -11,8 +11,8 @@ read_hook_input
 
 [[ -n "${SKIP_SECRET_SCAN:-}" ]] && exit 0
 
-# De hele hook-invoer bevat de te schrijven tekst (content, new_string, edits[].new_string).
-text="$HOOK_INPUT"
+# De hele hook-invoer, zonder de tekst die een edit vervangt: een geheim weghalen moet kunnen.
+text="$(sed -E 's/"old_string"[[:space:]]*:[[:space:]]*"([^"\\]|\\.)*"//g' <<< "$HOOK_INPUT")"
 
 check() { # check <omschrijving> <regex>
   if grep -Eiq -- "$2" <<< "$text"; then
@@ -20,7 +20,7 @@ check() { # check <omschrijving> <regex>
   fi
 }
 
-check "wachtwoord in een connectionstring" '(Password|Pwd)[[:space:]]*=[[:space:]]*[^;[:space:]\\"<{$%*]{4,}'
+check "wachtwoord in een connectionstring" '[;"][[:space:]]*(Password|Pwd)=[^;[:space:]\\"<{$%*]{4,}'
 check "storage account key" 'AccountKey=[A-Za-z0-9+/=]{20,}'
 check "private key" '-----BEGIN ([A-Z]+ )?PRIVATE KEY-----'
 check "AWS access key" 'AKIA[0-9A-Z]{16}'
