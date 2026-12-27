@@ -141,6 +141,42 @@ rm file.txt
 COMMANDS
 blocks_command guard-review-bash.sh "$issue"
 
+echo "verify-dotnet.sh"
+# Een nagemaakte dotnet: 'build' faalt als er een bestand broken-build is, 'test' als er een bestand broken-test is.
+export TMPDIR="$CLAUDE_PROJECT_DIR/.git/tmp"
+mkdir -p "$TMPDIR/bin"
+cat > "$TMPDIR/bin/dotnet" <<'DOTNET'
+#!/usr/bin/env bash
+[[ -f "broken-$1" ]] || exit 0
+echo "Program.cs(1,1): error CS0001: verzonnen fout"
+exit 1
+DOTNET
+chmod +x "$TMPDIR/bin/dotnet"
+PATH="$TMPDIR/bin:$PATH"
+cd "$CLAUDE_PROJECT_DIR" || exit 1
+touch Acme.slnx
+git add Acme.slnx
+git -c user.name=test -c user.email=test@example.com commit -q -m solution
+
+first='{"stop_hook_active":false}'
+again='{"stop_hook_active":true}'
+touch broken-build
+expect 0 "niets veranderd, dus niet bouwen" "$first" verify-dotnet.sh
+echo "class Program;" > Program.cs
+expect 2 "build faalt, 1e keer" "$first" verify-dotnet.sh
+expect 2 "build faalt, 2e keer" "$again" verify-dotnet.sh
+expect 2 "build faalt, 3e keer" "$again" verify-dotnet.sh
+expect 0 "build faalt, maar het maximum is bereikt" "$again" verify-dotnet.sh
+SKIP_DOTNET_VERIFY=1 expect 0 "uitgezet" "$first" verify-dotnet.sh
+rm broken-build
+touch broken-test
+VERIFY_DOTNET_TEST_CMD="dotnet test" expect 2 "test faalt" "$first" verify-dotnet.sh
+expect 0 "build slaagt, geen testcommando ingesteld" "$first" verify-dotnet.sh
+touch broken-build
+expect 0 "niets veranderd sinds de geslaagde controle" "$first" verify-dotnet.sh
+echo "class Other;" > Program.cs
+expect 2 "weer veranderd, dus weer bouwen" "$first" verify-dotnet.sh
+
 if [[ $failures -gt 0 ]]; then
   echo "$failures controle(s) mislukt."
   exit 1

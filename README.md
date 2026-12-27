@@ -63,7 +63,7 @@ Mist het script iets of draai je liever niets? Zie [Handmatig installeren](#hand
 | [`characterize-migrate`](.github/skills/characterize-migrate/README.md) | `/characterize-migrate`: bestaande code veilig migreren: eerst het gedrag vastleggen met karakteriseringstests, dan in kleine stappen verplaatsen. |
 | [`adr`](.github/skills/adr/README.md) | `/adr`: een architectuurbeslissing vastleggen als ADR, met opties en gevolgen. Het besluit blijft van jou. |
 | [`agents`](agents/README.md) | Claude Code subagents: `ado-reviewer` en `gh-reviewer` voeren `/ado-review --branch` en `/gh-review --branch` uit in een schone context met alleen leestools. |
-| [`hooks`](hooks/README.md) | Claude Code hooks: blokkeer werk op `master`, riskante git-commando's en geheimen, en formatteer `.cs`-bestanden automatisch. |
+| [`hooks`](hooks/README.md) | Claude Code hooks: blokkeer werk op `master`, riskante git-commando's en geheimen, formatteer `.cs`-bestanden automatisch en laat Claude pas stoppen als de build slaagt. |
 | [`evals`](evals/README.md) | Scenario's en een scorecard om na elke wijziging aan een skill te controleren of hij nog doet wat hij moet doen, en laat wat hij moet laten. |
 | [`templates`](templates/README.md) | Sjablonen voor `.github/copilot-instructions.md`, `CLAUDE.md`, `.vscode/mcp.json` en `.claude/settings.json`, plus een prompt om ze te laten invullen. |
 | [`docs/definition-of-done.md`](docs/definition-of-done.md) | Definition of Done-checklist waar de skills tegen toetsen. Sjabloon om op je team af te stemmen. |
@@ -100,7 +100,7 @@ agents/                  Subagents voor Claude Code (ado-reviewer, gh-reviewer)
 docs/
   definition-of-done.md
   workflow.md
-hooks/                   Scripts voor Claude Code hooks (guard-branch, guard-git, scan-secrets, format-dotnet, guard-review-bash)
+hooks/                   Scripts voor Claude Code hooks (guard-branch, guard-git, scan-secrets, format-dotnet, verify-dotnet, guard-review-bash)
 evals/                   Scenario's per skill en een scorecard
 templates/
   copilot-instructions.md
