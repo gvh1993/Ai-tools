@@ -175,6 +175,10 @@ if ($Templates) {
 }
 
 # Hooks (Claude Code; de scripts zijn bash en hebben bash nodig, bijvoorbeeld Git Bash of WSL)
+# Dit .gitattributes-bestand houdt de scripts op LF, ook als een collega de doelrepo op Windows uitcheckt.
+if ($Hooks -or $Target -ne 'copilot') {
+    [void](Copy-OneFile (Join-Path $SourceRoot '.gitattributes') (Join-Path $TargetRepo '.claude/hooks/.gitattributes'))
+}
 $settingsExists = $false
 if ($Hooks) {
     foreach ($h in Get-ChildItem -LiteralPath (Join-Path $SourceRoot 'hooks') -File -Filter '*.sh') {

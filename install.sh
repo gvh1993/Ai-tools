@@ -207,6 +207,10 @@ if [[ $WITH_TEMPLATES -eq 1 ]]; then
 fi
 
 # Hooks (Claude Code)
+# Dit .gitattributes-bestand houdt de scripts op LF, ook als een collega de doelrepo op Windows uitcheckt.
+if [[ $WITH_HOOKS -eq 1 || "$TARGET" != "copilot" ]]; then
+  copy_file "$SCRIPT_DIR/.gitattributes" "$TARGET_REPO/.claude/hooks/.gitattributes" || true
+fi
 SETTINGS_EXISTS=0
 if [[ $WITH_HOOKS -eq 1 ]]; then
   for h in "$SCRIPT_DIR"/hooks/*.sh; do

@@ -20,7 +20,7 @@ cd Ai-tools
 ```
 
 ```powershell
-# Windows PowerShell (nog niet op Windows getest)
+# Windows PowerShell
 .\install.ps1 ..\mijn-repo -AdoProject "Mijn Project" -Solution "Acme.Shop" -ExcludedCategory "Slow" -Templates -Hooks
 ```
 
@@ -108,6 +108,7 @@ templates/
   vscode-mcp.json
   claude-settings.json
   README.md
+tests/                   Tests voor de hooks en de installatiescripts; CI draait ze op Linux en Windows
 install.sh               Installatiescript voor macOS, Linux, WSL, Git Bash
 install.ps1              Installatiescript voor Windows PowerShell
 ```

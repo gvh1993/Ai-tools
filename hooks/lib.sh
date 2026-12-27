@@ -29,9 +29,11 @@ current_branch() {
   printf '%s' "$b"
 }
 
-# Is deze branchnaam beschermd (nooit rechtstreeks op werken of naartoe pushen)?
+# Beschermde branches: nooit rechtstreeks op werken of naartoe pushen.
+PROTECTED_BRANCHES='(master|main|release([/_-][^[:space:]|;&)]*)?|releases/[^[:space:]|;&)]*)'
+
 is_protected_branch() {
-  [[ "$1" =~ ^(master|main|release([/_-].*)?|releases/.*)$ ]]
+  [[ "$1" =~ ^${PROTECTED_BRANCHES}$ ]]
 }
 
 # block <bericht>: stopt de tool-aanroep (exit 2); het bericht gaat naar Claude.
