@@ -8,11 +8,12 @@ read_hook_input() {
 }
 
 # json_field <naam>: geeft de waarde van tool_input.<naam> (string) terug, leeg als die ontbreekt.
+# Op Windows schrijft jq regeleinden als CRLF, vandaar de tr.
 # Gebruikt jq als dat er is, anders een sed-fallback die voor gewone paden en commando's volstaat.
 json_field() {
   local name="$1"
   if command -v jq >/dev/null 2>&1 && [[ -z "${HOOKS_FORCE_SED:-}" ]]; then
-    printf '%s' "$HOOK_INPUT" | jq -r --arg n "$name" '.tool_input[$n] // empty' 2>/dev/null || true
+    printf '%s' "$HOOK_INPUT" | jq -r --arg n "$name" '.tool_input[$n] // empty' 2>/dev/null | tr -d '\r'
   else
     printf '%s' "$HOOK_INPUT" \
       | sed -nE 's/.*"'"$name"'"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)".*/\1/p' \
