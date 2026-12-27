@@ -262,7 +262,7 @@ fi
 cat <<'EOF'
 
 Volgende stappen:
-  1. Controleer .github/copilot-instructions.md (sjabloon: templates/copilot-instructions.md) en vul docs/definition-of-done.md aan.
+  1. Controleer .github/copilot-instructions.md (sjabloon: templates/copilot-instructions.md) en pas docs/definition-of-done.md aan op je team.
 EOF
 if [[ "$PLATFORM" != "gh" ]]; then
   cat <<'EOF'
