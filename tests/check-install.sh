@@ -13,10 +13,10 @@ fail() {
 }
 
 for skill in gh-refine gh-pickup gh-review gh-pr-followup adr characterize-migrate; do
-  for root in .github .claude; do
-    [[ -f "$root/skills/$skill/SKILL.md" ]] || fail "$root/skills/$skill/SKILL.md ontbreekt"
-  done
+  [[ -f ".claude/skills/$skill/SKILL.md" ]] || fail ".claude/skills/$skill/SKILL.md ontbreekt"
 done
+# Copilot leest .claude/skills ook, dus een tweede kopie zou elke skill dubbel tonen.
+[[ -e .github/skills ]] && fail "skills staan ook in .github/skills"
 for file in .claude/agents/gh-reviewer.md .claude/settings.json .claude/hooks/.gitattributes \
   .github/copilot-instructions.md docs/definition-of-done.md CLAUDE.md; do
   [[ -f "$file" ]] || fail "$file ontbreekt"
@@ -34,7 +34,7 @@ while IFS=: read -r file link; do
   target="${link#*](}"
   target="${target%)}"
   [[ -e "$(dirname "$file")/$target" ]] || fail "dode link in $file: $target"
-done < <(grep -roE --include=SKILL.md '\]\(\.\.?/[^)#]+\)' .github/skills .claude/skills)
+done < <(grep -roE --include=SKILL.md '\]\(\.\.?/[^)#]+\)' .claude/skills)
 
 "$tests/test-hooks.sh" .claude/hooks || fail "de geïnstalleerde hooks werken niet"
 

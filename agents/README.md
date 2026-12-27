@@ -1,6 +1,6 @@
 # Subagents voor Claude Code
 
-Subagents draaien in een eigen, schone context met een beperkte set tools. Ze werken alleen in **Claude Code**. Het installatiescript zet ze in `.claude/agents/` van de doelrepo bij `--target claude` of `both`.
+Subagents draaien in een eigen, schone context met een beperkte set tools. Ze werken alleen in **Claude Code**. Het installatiescript zet ze in `.claude/agents/` van de doelrepo.
 
 | Agent | Wat het doet |
 | --- | --- |

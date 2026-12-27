@@ -3,7 +3,8 @@
 Installeert de skills uit deze repo in een doelrepo en vult de plaatshouders in.
 
 .DESCRIPTION
-Kopieert de skills naar .github/skills en/of .claude/skills van de doelrepo, kopieert docs/definition-of-done.md
+Kopieert de skills naar .claude/skills en de subagents naar .claude/agents van de doelrepo (Claude Code en GitHub
+Copilot lezen allebei .claude/skills), kopieert docs/definition-of-done.md
 en vult de plaatshouders <ado-project>, <solution> en <excluded-category> in. Bestaande bestanden worden niet
 overschreven, tenzij -Force is opgegeven. Er wordt niets gecommit.
 
@@ -22,10 +23,6 @@ param(
     [string]$AdoProject = '',
     [string]$Solution = '',
     [string]$ExcludedCategory = '',
-
-    # Bij claude en both komen ook de subagents in .claude/agents (met hun hook-scripts in .claude/hooks)
-    [ValidateSet('copilot', 'claude', 'both')]
-    [string]$Target = 'both',
 
     # Maak ook ontbrekende bestanden aan: .github/copilot-instructions.md, CLAUDE.md en .vscode/mcp.json
     [switch]$Templates,
@@ -121,12 +118,6 @@ function Copy-OneFile([string]$Source, [string]$Destination, [switch]$Keep) {
 }
 
 # Skills
-$copilotRoot = Join-Path $TargetRepo '.github/skills'
-$claudeRoot = Join-Path $TargetRepo '.claude/skills'
-$destinations = @()
-if ($Target -in 'copilot', 'both') { $destinations += $copilotRoot }
-if ($Target -in 'claude', 'both') { $destinations += $claudeRoot }
-
 $skillsRoot = Join-Path $SourceRoot '.github/skills'
 $skillDirs = @()
 if (Test-Path -LiteralPath $skillsRoot) {
@@ -139,18 +130,14 @@ if ($skillDirs.Count -eq 0) {
 }
 
 foreach ($skill in $skillDirs) {
-    foreach ($dest in $destinations) {
-        $skillDest = Join-Path $dest $skill.Name
-        if (Copy-Directory $skill.FullName $skillDest) {
-            Set-Placeholders $skillDest
-            # In .claude/skills staat de skill een niveau anders dan in .github/skills: pas de link naar de instructies aan.
-            if ($dest -eq $claudeRoot) {
-                foreach ($md in Get-ChildItem -LiteralPath $skillDest -Recurse -File -Filter '*.md') {
-                    $text = [System.IO.File]::ReadAllText($md.FullName, $Utf8NoBom)
-                    $text = $text.Replace('../../copilot-instructions.md', '../../../.github/copilot-instructions.md')
-                    [System.IO.File]::WriteAllText($md.FullName, $text, $Utf8NoBom)
-                }
-            }
+    $skillDest = Join-Path $TargetRepo ".claude/skills/$($skill.Name)"
+    if (Copy-Directory $skill.FullName $skillDest) {
+        Set-Placeholders $skillDest
+        # In deze repo staan de skills in .github/skills, in de doelrepo in .claude/skills: pas de link naar de instructies aan.
+        foreach ($md in Get-ChildItem -LiteralPath $skillDest -Recurse -File -Filter '*.md') {
+            $text = [System.IO.File]::ReadAllText($md.FullName, $Utf8NoBom)
+            $text = $text.Replace('../../copilot-instructions.md', '../../../.github/copilot-instructions.md')
+            [System.IO.File]::WriteAllText($md.FullName, $text, $Utf8NoBom)
         }
     }
 }
@@ -176,9 +163,7 @@ if ($Templates) {
 
 # Hooks (Claude Code; de scripts zijn bash en hebben bash nodig, bijvoorbeeld Git Bash of WSL)
 # Dit .gitattributes-bestand houdt de scripts op LF, ook als een collega de doelrepo op Windows uitcheckt.
-if ($Hooks -or $Target -ne 'copilot') {
-    [void](Copy-OneFile (Join-Path $SourceRoot '.gitattributes') (Join-Path $TargetRepo '.claude/hooks/.gitattributes'))
-}
+[void](Copy-OneFile (Join-Path $SourceRoot '.gitattributes') (Join-Path $TargetRepo '.claude/hooks/.gitattributes'))
 $settingsExists = $false
 if ($Hooks) {
     foreach ($h in Get-ChildItem -LiteralPath (Join-Path $SourceRoot 'hooks') -File -Filter '*.sh') {
@@ -195,18 +180,13 @@ if ($Hooks) {
 }
 
 # Subagents (Claude Code) met de hook-scripts die ze in hun frontmatter gebruiken
-if ($Target -in 'claude', 'both') {
-    $agentsRoot = Join-Path $SourceRoot 'agents'
-    if (Test-Path -LiteralPath $agentsRoot) {
-        foreach ($a in Get-ChildItem -LiteralPath $agentsRoot -File -Filter '*.md' | Where-Object { $_.Name -ne 'README.md' -and (Test-InPlatform $_.Name) }) {
-            [void](Copy-OneFile $a.FullName (Join-Path $TargetRepo ".claude/agents/$($a.Name)"))
-        }
-    }
-    # Met -Hooks staan deze scripts er al.
-    if (-not $Hooks) {
-        foreach ($h in 'lib.sh', 'guard-review-bash.sh') {
-            [void](Copy-OneFile (Join-Path $SourceRoot "hooks/$h") (Join-Path $TargetRepo ".claude/hooks/$h"))
-        }
+foreach ($a in Get-ChildItem -LiteralPath (Join-Path $SourceRoot 'agents') -File -Filter '*.md' | Where-Object { $_.Name -ne 'README.md' -and (Test-InPlatform $_.Name) }) {
+    [void](Copy-OneFile $a.FullName (Join-Path $TargetRepo ".claude/agents/$($a.Name)"))
+}
+# Met -Hooks staan deze scripts er al.
+if (-not $Hooks) {
+    foreach ($h in 'lib.sh', 'guard-review-bash.sh') {
+        [void](Copy-OneFile (Join-Path $SourceRoot "hooks/$h") (Join-Path $TargetRepo ".claude/hooks/$h"))
     }
 }
 

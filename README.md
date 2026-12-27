@@ -24,13 +24,14 @@ cd Ai-tools
 .\install.ps1 ..\mijn-repo -AdoProject "Mijn Project" -Solution "Acme.Shop" -ExcludedCategory "Slow" -Templates -Hooks
 ```
 
+De skills komen in `.claude/skills` en de subagents in `.claude/agents`. Claude Code leest die map, en GitHub Copilot in VS Code en Visual Studio ook. Heb je eerder geïnstalleerd, haal dan de oude kopieën uit `.github/skills` weg, anders staat elke skill er dubbel.
+
 | Optie | Betekenis |
 | --- | --- |
 | `--platform` / `-Platform` | `ado` (standaard), `gh` of `all`: welke skills en subagents. Skills zonder platform, zoals `adr`, komen altijd mee |
 | `--ado-project` / `-AdoProject` | Naam van het Azure DevOps-project |
 | `--solution` / `-Solution` | Naam van de solution, zonder `.slnx` |
 | `--excluded-category` / `-ExcludedCategory` | Testcategorie die de PR-pipeline uitsluit |
-| `--target` / `-Target` | `copilot` (`.github/skills`), `claude` (`.claude/skills`, plus de subagents in `.claude/agents`) of `both` (standaard) |
 | `--templates` / `-Templates` | Maak ook ontbrekende `.github/copilot-instructions.md`, `CLAUDE.md` en `.vscode/mcp.json` aan |
 | `--hooks` / `-Hooks` | Installeer de Claude Code hooks in `.claude/hooks` en maak, als het nog niet bestaat, `.claude/settings.json` aan ([uitleg](hooks/README.md)) |
 | `--force` / `-Force` | Overschrijf bestaande skills, subagents en hooks, bijvoorbeeld om een nieuwe versie te halen. Bestanden die van jou zijn (`docs/definition-of-done.md`, `.github/copilot-instructions.md`, `CLAUDE.md`, `.vscode/mcp.json`, `.claude/settings.json`) worden nooit overschreven |
@@ -123,9 +124,9 @@ Skills die van geen enkel platform afhangen, zoals `adr` en `characterize-migrat
 
 ## Handmatig installeren
 
-1. Kopieer de map van de skill naar de skills-map van je tool in de doelrepo (zie hierboven), en de documenten waar de skill naar verwijst (bij de skills hier: `docs/definition-of-done.md` en `.github/copilot-instructions.md`, zie `templates/`).
+1. Kopieer de map van de skill naar `.claude/skills` in de doelrepo, en de documenten waar de skill naar verwijst (bij de skills hier: `docs/definition-of-done.md` en `.github/copilot-instructions.md`, zie `templates/`).
 2. Vul de plaatshouders in (zie de README van de skill).
-3. Controleer dat de relatieve links in `SKILL.md` kloppen met de plek waar je de bestanden neerzet. Ze gaan uit van `.github/skills/<naam>/`; staat de skill in `.claude/skills/<naam>/`, pas ze dan aan of laat ze naar `.github/` wijzen.
+3. Pas in `SKILL.md` de link `../../copilot-instructions.md` aan naar `../../../.github/copilot-instructions.md`. In deze repo staan de skills in `.github/skills`, een andere map dan in de doelrepo.
 4. Start de skill in de chat met zijn slash-commando, bijvoorbeeld `/ado-pickup 12345`.
 
 ## Conventies
