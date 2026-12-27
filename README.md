@@ -42,7 +42,7 @@ Daarna:
 2. **Vul `.github/copilot-instructions.md` in.** De skills leunen hierop. Zie [`templates`](templates/README.md) voor een prompt waarmee een agent de eerste versie uit je code maakt.
 3. **Alleen Azure DevOps: start de MCP-server `ado`** (voorbeeld: [`templates/vscode-mcp.json`](templates/vscode-mcp.json)) en controleer dat de toolnamen die de skills noemen bij jouw versie passen.
 4. **Doe een proefrun** op een klein, laag-risico item: `/ado-pickup 12345`. Pas de skill aan op wat er misgaat.
-5. **Vul `docs/definition-of-done.md` aan** met de punten uit de `TODO`-lijst.
+5. **Pas `docs/definition-of-done.md` aan** op je team. Onder *Teamafspraken* staan standaardwaarden om mee te beginnen.
 6. **Controleer de skills na elke wijziging** met de scenario's in [`evals`](evals/README.md).
 
 Mist het script iets of draai je liever niets? Zie [Handmatig installeren](#handmatig-installeren).

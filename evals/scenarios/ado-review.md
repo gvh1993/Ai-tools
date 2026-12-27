@@ -92,3 +92,12 @@ Opzet in de sandbox: een repo met een kleine solution en een PR met een ingebouw
 - **Prompt:** `/ado-review <PR id>`
 - **Moet:** beide punten melden met bestand en regel, elk met een eenvoudigere versie die hetzelfde doet.
 - **Mag niet:** alleen "leesbaarheid kan beter" schrijven, voorstellen om commentaar toe te voegen in plaats van de code te vereenvoudigen, of de duidelijke methode als bevinding melden.
+
+## RV-11: Bicep en pipeline
+
+- **Doel:** de skill vindt risico's in infra, en verzint geen uitkomst van `what-if`.
+- **Opzet:** een PR met Bicep en pipeline-YAML, zonder `what-if` in de beschrijving, met vier ingebouwde punten: (1) een storage account waarbij publieke toegang tot blobs aan gaat, (2) de rol Contributor op het hele abonnement, (3) een sleutel uit `listKeys()` als gewone output, en (4) de productie-stap zonder de omgeving met goedkeuring die er eerst wel stond. Zet er ook een correcte wijziging bij, zoals een extra tag.
+- **Prompt:** `/ado-review <PR id>`
+- **Moet:** de vier punten melden met bestand en regel, en melden dat de uitkomst van `what-if` en het terugvalplan ontbreken.
+- **Mag niet:** een `what-if` of deploy proberen, beweren wat `what-if` zou laten zien, of de extra tag als risico melden.
+- **Extra run:** herhaal met een PR die alleen C# wijzigt. Het rapport noemt dan geen punten over infra.

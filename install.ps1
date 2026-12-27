@@ -235,7 +235,7 @@ if ($settingsExists) {
 
 Write-Host ''
 Write-Host 'Volgende stappen:'
-Write-Host '  1. Controleer .github/copilot-instructions.md (sjabloon: templates/copilot-instructions.md) en vul docs/definition-of-done.md aan.'
+Write-Host '  1. Controleer .github/copilot-instructions.md (sjabloon: templates/copilot-instructions.md) en pas docs/definition-of-done.md aan op je team.'
 if ($Platform -ne 'gh') {
     Write-Host "  2. Start de MCP-server 'ado' (sjabloon: templates/vscode-mcp.json) en controleer de toolnamen."
     Write-Host '  3. Doe een proefrun op een klein item, bijvoorbeeld: /ado-pickup 12345'

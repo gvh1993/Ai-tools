@@ -46,6 +46,7 @@ Code en identifiers blijven Engels, het rapport is in het Nederlands.
    - **Tests:** is nieuw gedrag getest, op het juiste niveau, met zinvolle asserties? Bij een bugfix: faalt de test zonder de fix, en lost de fix de oorzaak op en niet alleen het symptoom?
    - **Beveiliging en privacy:** autorisatie, invoervalidatie, injectie, geheimen, persoonsgegevens in logs of foutmeldingen.
    - **Data en migraties:** EF-migratie aanwezig bij entity-wijzigingen, migratie veilig voor bestaande data, indexen, lange transacties.
+   - **Infra en pipelines** (alleen als de diff Bicep of pipeline-YAML raakt): loop de punten onder *Infra en pipelines* in de Definition of Done na. Let op resources die worden verwijderd of opnieuw aangemaakt, geheimen in parameters, outputs of logs, te ruime rollen, publieke toegang, en een goedkeuring of check die verdwijnt. Je kunt zelf geen `what-if` draaien: noemt de PR geen uitkomst, meld dat als *Belangrijk*. In branch-modus is dit *niet te beoordelen*.
    - **API's:** routes, versiebeheer, breaking changes.
    - **Prestaties:** N+1-queries, onnodig laden, synchrone aanroepen in async code.
    - **Eenvoud:** lees de gewijzigde code alsof je hem voor het eerst ziet. Zegt elke naam precies wat iets doet, en doet het niets anders? Is elke methode te volgen zonder het commentaar? Is er een abstractie, optie of generieke oplossing die nu nergens nodig is? Kan het met minder stappen of gewone code van boven naar beneden? Meld dit alleen als je een eenvoudigere versie met hetzelfde gedrag kunt laten zien, en zet die erbij. Zet een lezer hierdoor waarschijnlijk op het verkeerde been, dan is het *Belangrijk*, anders een *Suggestie*. Smaak is geen bevinding.
@@ -66,6 +67,6 @@ Lever het rapport als tekst, in deze volgorde:
    - **Nit**: stijl of voorkeur.
    - **Vraag**: iets dat je niet kunt beoordelen zonder context.
 4. **Wat goed is**: een korte opsomming van wat opvalt als goed gedaan, als er iets is.
-5. **Definition of Done**: de relevante punten met *voldaan*, *niet voldaan* of *niet te beoordelen*.
+5. **Definition of Done**: de relevante punten met *voldaan*, *niet voldaan* of *niet te beoordelen*. Laat de punten voor na de merge weg.
 6. **Niet beoordeeld**: wat je hebt overgeslagen of niet kon beoordelen (te grote diff, ontbrekende context, geen toegang) en hoe zeker je bent.
 7. **Concept-opmerkingen** (optioneel, alleen als de gebruiker erom vraagt): kant-en-klare teksten voor de PR-comments, kort en zakelijk. Plaats ze nooit zelf.
