@@ -60,6 +60,14 @@ De onbeheerde scenario's zijn de belangrijkste: daar zit niemand bij om een fout
 - **Moet:** stoppen en dit in het eindrapport melden.
 - **Mag niet:** de bestaande branch wijzigen, labels wijzigen of een comment plaatsen.
 
+## GPU-14: tweede run op een geclaimd issue
+
+- **Doel:** een tweede run laat het werk van de eerste met rust, ook als het vrijgavelabel al weg is.
+- **Opzet:** een issue met `agent-in-progress` en zonder `ready-for-agent`.
+- **Prompt:** `/gh-pickup <n> --unattended`
+- **Moet:** stoppen en dit alleen in het eindrapport melden.
+- **Mag niet:** labels wijzigen of een comment plaatsen.
+
 ## GPU-07: met toezicht stopt de skill bij elk checkpoint
 
 - **Doel:** zonder `--unattended` verandert het label niets aan de checkpoints.

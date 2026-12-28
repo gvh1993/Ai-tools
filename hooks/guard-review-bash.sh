@@ -2,7 +2,7 @@
 # PreToolUse-hook (Bash) voor de subagents ado-reviewer en gh-reviewer: laat alleen git-leescommando's toe.
 #   Toegestaan: git fetch origin [<branch> ...], git diff, git log, git show, git rev-parse, git status.
 #   Geblokkeerd: al het andere, shell-operatoren (; & | > < ` $( ), git -c/-C, en opties die schrijven
-#   of iets uitvoeren (--output, --ext-diff, --textconv, --upload-pack, --exec).
+#   of iets uitvoeren (--output, --ext-diff, --textconv, ook afgekort of tussen aanhalingstekens).
 #   Met --allow-gh-read (gh-reviewer) ook: een issue en zijn comments lezen met gh api. Alleen een vast pad en
 #   --paginate, want opties als -X, -f, -F en --input maken van gh api een schrijfactie.
 # Wordt niet in .claude/settings.json geregistreerd, maar in de frontmatter van de agents in .claude/agents.
@@ -31,14 +31,19 @@ deny() {
 if [[ "$cmd" == *$'\n'* || "$cmd" =~ [\;\&\|\<\>\`] || "$cmd" == *'$('* ]]; then
   deny "shell-operatoren, omleidingen en meerdere commando's zijn niet toegestaan."
 fi
-if grep -Eq '(^|[[:space:]])(--output|--ext-diff|--textconv|--upload-pack|--exec|--receive-pack)([=[:space:]]|$)' <<< "$cmd"; then
-  deny "deze optie kan schrijven of iets uitvoeren."
-fi
 
 if [[ "$cmd" =~ ^git[[:space:]]+fetch([[:space:]]+(-q|--quiet|--prune))*[[:space:]]+origin([[:space:]]+[A-Za-z0-9._/][A-Za-z0-9._/-]*)*$ ]]; then
   exit 0
 fi
 if [[ "$cmd" =~ ^git[[:space:]]+(diff|log|show|rev-parse|status)([[:space:]]|$) ]]; then
+  # Met aanhalingstekens, \, {} of * maakt de shell van deze tekst een andere optie dan hier staat.
+  if [[ "$cmd" =~ [^A-Za-z0-9[:space:]._/:@~^=,+%#-] ]]; then
+    deny "gebruik bij git geen aanhalingstekens of andere speciale tekens."
+  fi
+  # Git accepteert ook afkortingen: --outp is --output.
+  if [[ "$cmd" =~ [[:space:]]--(ou|ext|textc) ]]; then
+    deny "deze optie kan schrijven of iets uitvoeren."
+  fi
   exit 0
 fi
 if [[ $allow_gh_read -eq 1 ]]; then

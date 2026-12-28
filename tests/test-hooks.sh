@@ -141,12 +141,24 @@ issue='gh api repos/{owner}/{repo}/issues/12'
 while IFS= read -r cmd; do allows_command guard-review-bash.sh "$cmd" --allow-gh-read; done <<COMMANDS
 git diff origin/main...origin/feature/12
 git fetch origin feature/12
+git log --oneline -n 20 origin/main..origin/feature/12
+git show origin/feature/12:src/Program.cs
+git diff --stat HEAD~2 -- src/Acme.Api
 $issue
 gh api --paginate "repos/{owner}/{repo}/issues/12/comments?per_page=100"
 COMMANDS
 while IFS= read -r cmd; do blocks_command guard-review-bash.sh "$cmd" --allow-gh-read; done <<COMMANDS
 git push
 git diff --output=file.txt
+git diff --outp=file.txt
+git diff "--output=file.txt"
+git log '--output=file.txt'
+git diff --out\\put=file.txt
+git diff {--output=file.txt,HEAD}
+git diff --ext-diff
+git show --textconv
+git diff *
+git fetch --upload-pack=program origin
 git log | sh
 git status; rm file.txt
 $issue -X DELETE
