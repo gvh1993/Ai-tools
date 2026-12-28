@@ -17,6 +17,8 @@ Subagents draaien in een eigen, schone context met een beperkte set tools. Ze we
 
 Werkt als `ado-reviewer`, zonder MCP-server. Het issue en het goedgekeurde plan leest hij met `gh api`. De hook draait daarvoor met `--allow-gh-read`, die precies twee paden doorlaat (een issue en zijn comments) en geen enkele optie waarmee `gh api` kan schrijven.
 
+Hij controleert eerst zelf of de hook draait, met een onschuldig commando dat geblokkeerd hoort te worden. In een cloudsessie waarin de repo pas later werd toegevoegd, draaide de hook niet en gaf niets dat aan (28 december 2026).
+
 ## Aandachtspunten voor beide
 
 - **Naam van de MCP-server (alleen `ado-reviewer`).** `mcp__ado__wit_work_item` gaat uit van een server die in Claude Code `ado` heet (in `.mcp.json` of je user-config). Heet hij anders, pas de naam in `tools` aan. Gebruik geen `mcp__ado__*`: daarmee krijgt de reviewer ook de schrijftools. Zonder deze tool reviewt de agent alleen de diff en meldt hij dat de acceptatiecriteria niet getoetst zijn.
