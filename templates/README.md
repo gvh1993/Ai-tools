@@ -9,6 +9,7 @@ Sjablonen voor de instructiebestanden die agents in een repo lezen.
 
 | [`vscode-mcp.json`](vscode-mcp.json) | Kopieer naar `.vscode/mcp.json` in de doelrepo. Start de Azure DevOps MCP-server `ado` (lokaal, via `npx`) met alleen de domeinen die de `ado-`skills nodig hebben. VS Code vraagt bij de start om de organisatienaam. |
 | [`claude-settings.json`](claude-settings.json) | Kopieer naar `.claude/settings.json` in de doelrepo. Registreert de Claude Code hooks uit [`hooks`](../hooks/README.md). Heb je al een `settings.json`, voeg dan alleen het `hooks`-blok toe. |
+| [`requirements.md`](requirements.md) | Kopieer naar `.github/ISSUE_TEMPLATE/requirements.md` in de doelrepo. Sjabloon voor een issue dat [`/gh-pickup --unattended`](../.github/skills/gh-pickup/README.md#alleen-requirements) zelf uitwerkt. |
 
 Zo onderhoud je de inhoud op één plek, voor zowel Copilot als Claude Code.
 

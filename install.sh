@@ -19,7 +19,8 @@ Opties:
   --solution <naam>               Vult <solution> in (zonder .slnx)
   --excluded-category <naam>      Vult <excluded-category> in
   --templates                     Maak ook ontbrekende bestanden aan: .github/copilot-instructions.md,
-                                  CLAUDE.md en .vscode/mcp.json
+                                  CLAUDE.md, .vscode/mcp.json (ado) en
+                                  .github/ISSUE_TEMPLATE/requirements.md (gh)
   --hooks                         Installeer de Claude Code hooks in .claude/hooks en maak, als dat nog niet
                                   bestaat, .claude/settings.json aan
   --force                         Overschrijf bestaande skills, subagents en hooks (bijv. om een nieuwe versie te halen)
@@ -187,6 +188,9 @@ if [[ $WITH_TEMPLATES -eq 1 ]]; then
   # Dit sjabloon start alleen de MCP-server voor Azure DevOps.
   if [[ "$PLATFORM" != "gh" ]]; then
     copy_file "$SCRIPT_DIR/templates/vscode-mcp.json" "$TARGET_REPO/.vscode/mcp.json" keep || true
+  fi
+  if [[ "$PLATFORM" != "ado" ]]; then
+    copy_file "$SCRIPT_DIR/templates/requirements.md" "$TARGET_REPO/.github/ISSUE_TEMPLATE/requirements.md" keep || true
   fi
 fi
 

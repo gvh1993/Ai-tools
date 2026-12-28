@@ -80,7 +80,7 @@ Akkoord op het plan en toestemming voor onbeheerd werk zijn twee dingen. Is alle
 
 | Label | Kleur | Betekenis |
 | --- | --- | --- |
-| `ready-for-agent` | `0E8A16` | Plan goedgekeurd, mag onbeheerd worden uitgevoerd |
+| `ready-for-agent` | `0E8A16` | Vrijgegeven, mag onbeheerd worden uitgevoerd |
 | `agent-in-progress` | `FBCA04` | Een agent werkt eraan |
 | `needs-input` | `D93F0B` | De agent is gestopt en heeft een antwoord nodig |
 

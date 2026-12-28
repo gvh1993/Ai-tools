@@ -46,7 +46,7 @@ flowchart LR
 ### Einde dag: vrijgeven
 
 1. Kies de issues voor vannacht en controleer dat ze niet op elkaar voortbouwen en niet dezelfde bestanden raken.
-2. Keur het plan goed. `/gh-refine` zet het op het issue, met het label `ready-for-agent`.
+2. Keur het plan goed. `/gh-refine` zet het op het issue, met het label `ready-for-agent`. Voor klein en duidelijk werk mag je het plan overslaan: schrijf de requirements in een eigen issue en zet zelf het label ([uitleg](../.github/skills/gh-pickup/README.md#alleen-requirements)).
 3. Start per issue een eigen sessie (zie [Starten](#starten)).
 
 ## Wat wanneer
