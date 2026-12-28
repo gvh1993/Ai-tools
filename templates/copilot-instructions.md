@@ -73,6 +73,7 @@ dotnet format <solution>.slnx --verify-no-changes --no-restore --include <bestan
 - Branches: `feature/<id>` en `bugfix/<id>` vanaf `master`. Nooit rechtstreeks op `master`.
 - Commitberichten: `<type>: <omschrijving> (#<id>)` met type `feat`, `fix`, `test` of `refactor`.
 - PR's naar `master`, met `Related work items: #<id>` onderaan de beschrijving.
+- PR-titel en -beschrijving zijn geschreven voor een product owner. Begin in gewone taal met: wat was het probleem, wat verandert er (eerst en nu), en wat moet de lezer doen of weten. Geen bestandsnamen of vaktermen in dat deel; die komen onder het kopje **Technische details**.
 - Werk items via `/ado-refine` (verfijnen), `/ado-pickup` (taken en stories), `/ado-pickup-bugfix` (bugs), `/ado-review` (PR beoordelen) en `/ado-pr-followup` (reviewfeedback).
 - Staat de repo op GitHub, vervang dan de regels hierboven: standaardbranch `main`, `Closes #<n>` in de PR, en `/gh-refine`, `/gh-pickup`, `/gh-review` en `/gh-pr-followup`.
 - Migraties: `/characterize-migrate`. Beslissingen vastleggen: `/adr`.

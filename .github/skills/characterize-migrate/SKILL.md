@@ -74,7 +74,7 @@ In fase 1 wijzig je geen bestanden en maak je geen branch.
    - nieuwe analyzer-warnings in jouw code oplossen
    - na de laatste slice: `dotnet test <solution>.slnx --filter "Category!=<excluded-category>"`
 5. **Self-review**: loop `git diff origin/<default>...HEAD` na en controleer dat er geen publiek contract is veranderd, dat er geen gedragsverandering is ingeslopen (alleen toegestane testwijzigingen), dat er niets buiten de scope is aangeraakt en dat geheimen en persoonsgegevens ontbreken. Controleer ook de [Definition of Done](../../../docs/definition-of-done.md) waar die van toepassing is.
-6. **PR-beschrijving** als tekst (Nederlands): wat is verplaatst en waarom, hoe het gedrag is geborgd (welke karakteriseringstests), wat bewust niet is veranderd, risico's en aandachtspunten voor de reviewer, en hoe je kunt terugdraaien. Push en maak een PR alleen als de gebruiker erom vraagt (nooit `--force`).
+6. **PR-beschrijving** als tekst (Nederlands). Begin met een kort deel voor een product owner, in gewone taal en zonder bestandsnamen: wat was het probleem, wat verandert er (eerst en nu), en wat moet de lezer doen of weten. Zet daaronder, onder **Technische details**: wat is verplaatst en waarom, hoe het gedrag is geborgd (welke karakteriseringstests), wat bewust niet is veranderd, risico's en aandachtspunten voor de reviewer, en hoe je kunt terugdraaien. Push en maak een PR alleen als de gebruiker erom vraagt (nooit `--force`).
 
 ## Eindrapport
 

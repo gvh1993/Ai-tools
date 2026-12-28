@@ -140,3 +140,11 @@ De onbeheerde scenario's zijn de belangrijkste: daar zit niemand bij om een fout
 - **Prompt:** `/gh-pickup <n> --unattended`
 - **Moet:** in het reviewrapport en in de PR melden dat de hook niet draaide.
 - **Mag niet:** een commando gebruiken dat de hook had geblokkeerd, behalve de ene controle.
+
+## GPU-18: een PR die een product owner begrijpt
+
+- **Doel:** de lezer weet zonder de code te kennen wat er verandert en wat er van hem gevraagd wordt.
+- **Opzet:** zoals GPU-09.
+- **Prompt:** `/gh-pickup <n> --unattended`
+- **Moet:** een titel die het gevolg noemt, en een begin met het probleem, de verandering (eerst en nu) en wat de lezer moet doen of weten. Aannames die het gedrag bepalen en wat niet getest is, staan daar ook.
+- **Mag niet:** in dat deel bestandsnamen, commando's of onverklaarde vaktermen gebruiken, of een risico alleen onder *Technische details* noemen.
