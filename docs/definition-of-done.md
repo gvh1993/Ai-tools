@@ -40,6 +40,7 @@ Alleen bij wijzigingen aan Bicep of aan YAML van Azure Pipelines of GitHub Actio
 ### Pull request
 - [ ] Doelbranch is de standaardbranch (`master`, of `main` op GitHub); de branch heet `feature/<id>` of `bugfix/<id>`.
 - [ ] Er is niet al een andere actieve PR voor dezelfde branch.
+- [ ] De PR-titel en het begin van de beschrijving zijn te begrijpen zonder de code te kennen: wat was het probleem, wat verandert er, en wat moet de lezer doen of weten. Technische details staan daaronder.
 - [ ] PR-beschrijving noemt het work item (`Related work items: #<id>`), of op GitHub het issue (`Closes #<n>`).
 - [ ] Handmatig getest volgens de scenario's van de skill, door de ontwikkelaar (lokaal, vóór de PR; na `/gh-pickup --unattended` op de draft-PR, vóór de merge).
 - [ ] PR-pipeline is groen.
