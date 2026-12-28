@@ -1,6 +1,6 @@
 # Voorstel: dagritme met agents
 
-> **Status: voorstel.** Deze werkwijze is nog niet in de praktijk gemeten. Pas hem aan op wat de eerste weken laten zien (zie [Meten](#meten)).
+> **Status: voorstel.** Er is één proefrun gedaan ([scorecard](../evals/scorecard.md)), verder is deze werkwijze nog niet in de praktijk gemeten. Pas hem aan op wat de eerste weken laten zien (zie [Meten](#meten)).
 
 **In één zin:** agents bouwen terwijl jij er niet bij zit, en jouw tijd gaat naar plannen, beslissen en reviewen.
 
@@ -91,7 +91,7 @@ De sessie begint met een verse clone van GitHub. De skills moeten dus gecommit e
 - [ ] Branchbescherming op de standaardbranch: alleen via een PR en met groene CI. **Dit is de belangrijkste grens**, want deze hangt niet af van wat een model doet.
 - [ ] De cloudomgeving kan bouwen en testen. De .NET SDK is in Claude Code op het web niet voorgeïnstalleerd, Docker wel. Installeer de SDK in het setupscript van de omgeving.
 - [ ] De omgeving bevat geen productiegeheimen en het netwerk staat niet verder open dan nodig.
-- [ ] Reken niet blind op de hooks uit `.claude/settings.json`: in een cloudsessie worden ze alleen geladen als de sessie met één repo is gestart.
+- [ ] Reken niet blind op de hooks uit `.claude/settings.json`: in een cloudsessie worden ze alleen geladen als de sessie met één repo is gestart. Voor de hook van `gh-reviewer` geldt een eigen regel ([workspace trust](../agents/README.md#aandachtspunten-voor-beide)); het reviewrapport meldt het als die niet draait.
 - [ ] **Bij een klant of werkgever:** er is toestemming dat de code in een externe cloudomgeving wordt verwerkt, en voor welke repo's dat geldt.
 
 De feiten over cloudsessies komen uit de documentatie van Claude Code ([cloudsessies](https://code.claude.com/docs/en/claude-code-on-the-web), [omgevingen](https://code.claude.com/docs/en/cloud-environments)), gelezen in december 2026. Controleer ze als iets anders werkt dan hier staat.
