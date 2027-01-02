@@ -91,7 +91,7 @@ Mist het script iets of draai je liever niets? Zie [Handmatig installeren](#hand
 | [`adr`](.github/skills/adr/README.md) | `/adr`: een architectuurbeslissing vastleggen als ADR, met opties en gevolgen. Het besluit blijft van jou. |
 | [`agents`](agents/README.md) | Claude Code subagents: `ado-reviewer` en `gh-reviewer` voeren `/ado-review --branch` en `/gh-review --branch` uit in een schone context met alleen leestools. |
 | [`hooks`](hooks/README.md) | Claude Code hooks: blokkeer werk op `master`, riskante git-commando's en geheimen, formatteer `.cs`-bestanden automatisch en laat Claude pas stoppen als de build slaagt. |
-| [`evals`](evals/README.md) | Scenario's en een scorecard om na elke wijziging aan een skill te controleren of hij nog doet wat hij moet doen, en laat wat hij moet laten. |
+| [`evals`](evals/README.md) | Scenario's en een scorecard om na elke wijziging aan een skill te controleren of hij nog doet wat hij moet doen, en laat wat hij moet laten. Plus de [meting van tien runs](evals/factory-runs.md): levert de werkwijze iets op? |
 | [`templates`](templates/README.md) | Sjablonen voor `.github/copilot-instructions.md`, `CLAUDE.md`, `.vscode/mcp.json`, `.claude/settings.json` en een issue met requirements, plus een prompt om ze te laten invullen. |
 | [`docs/definition-of-done.md`](docs/definition-of-done.md) | Definition of Done-checklist waar de skills tegen toetsen. Sjabloon om op je team af te stemmen. |
 
@@ -128,7 +128,7 @@ docs/
   definition-of-done.md
   workflow.md
 hooks/                   Scripts voor Claude Code hooks (guard-branch, guard-git, scan-secrets, format-dotnet, verify-dotnet, guard-review-bash)
-evals/                   Scenario's per skill en een scorecard
+evals/                   Scenario's per skill, een scorecard en de meting van tien runs
 templates/
   copilot-instructions.md
   CLAUDE.md

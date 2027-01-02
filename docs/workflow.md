@@ -98,7 +98,7 @@ De feiten over cloudsessies komen uit de documentatie van Claude Code ([cloudses
 
 ## Meten
 
-Houd per PR één regel bij, bijvoorbeeld in een issue of een klein bestand. Na ongeveer tien PR's weet je of de werkwijze iets oplevert.
+Houd per run één regel bij in [`evals/factory-runs.md`](../evals/factory-runs.md). Daar staat ook vooraf wanneer het gelukt is. Na tien runs weet je of de werkwijze iets oplevert. Dit zijn de belangrijkste cijfers:
 
 | Wat | Waarom |
 | --- | --- |
