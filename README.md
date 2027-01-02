@@ -2,6 +2,32 @@
 
 Verzameling van eigen skills, instructies en hulpmiddelen voor AI-ondersteunde ontwikkeling (GitHub Copilot agent mode, Claude Code). Alles is generiek gehouden en bevat plaatshouders (`<zo-iets>`) die je per repo invult.
 
+## Wie doet wat
+
+AI analyseert, bouwt en controleert. Jij bepaalt wat er komt, geeft het plan vrij en beslist over de merge.
+
+```mermaid
+flowchart TD
+    idea["<b>Jij: het idee</b><br/>wat moet er komen, en waarom"]
+    analyst["<b>Analist: /gh-refine</b><br/>stelt vragen, maakt scenario's en een plan"]
+    approve["<b>Jij: het akkoord</b><br/>plan goedkeuren en vrijgeven"]
+    builder["<b>Bouwer: /gh-pickup</b><br/>schrijft eerst de tests, dan de code"]
+    reviewer["<b>Controleur: gh-reviewer</b><br/>leest alleen, kent de uitleg van de bouwer niet"]
+    decision["<b>Jij: de beslissing</b><br/>PR reviewen, zelf testen en mergen"]
+
+    idea --> analyst --> approve --> builder
+    builder -- "branch" --> reviewer
+    reviewer -- "bevindingen" --> builder
+    builder -- "PR" --> decision
+
+    classDef human fill:#fde68a,stroke:#b45309,color:#1f2937
+    classDef ai fill:#dbeafe,stroke:#1d4ed8,color:#1f2937
+    class idea,approve,decision human
+    class analyst,builder,reviewer ai
+```
+
+Geel ben jij, blauw is AI. De rollen verschillen niet alleen in naam: de controleur begint in een schone context en heeft geen tools om bestanden te bewerken. Voor Azure DevOps is de verdeling hetzelfde, met `/ado-refine`, `/ado-pickup` en `ado-reviewer`. Hoe een dag er zo uitziet, staat in [`docs/workflow.md`](docs/workflow.md).
+
 ## Aan de slag
 
 Installeer de skills in de repo waar je ze wilt gebruiken (de doelrepo). Het script kopieert ze, vult de plaatshouders in en commit niets.
